@@ -46,3 +46,11 @@ Tiền tố chung là `/api/v1`. API xác định danh tính và vai trò từ t
 - `GET /me` nhận header `Authorization: Bearer <accessToken>`. Token hợp lệ trả `200` với `id`, `email` và `role`.
 - Backend đọc `JWT_SECRET` từ môi trường hoặc `backend/.env`. Giá trị là Base64 của ít nhất 32 byte ngẫu nhiên. Trong PowerShell có thể tạo bằng `[Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`, rồi lưu kết quả trong `backend/.env` trên máy.
 - Để tạo tài khoản recruiter ban đầu, đặt cả `RECRUITER_EMAIL` và `RECRUITER_PASSWORD` trước khi khởi động backend. Tài khoản recruiter đã có được giữ nguyên khi khởi động lại. Email trùng với candidate làm khởi động thất bại để bảo toàn vai trò của tài khoản đó.
+
+## Job Management v0.1
+
+- `POST /recruiter/jobs` cần `title`. Có thể nhập thêm `description`, `requirements`, `requiredSkills`, `location`, `experienceLevel`, `employmentType`, `salaryMin`, `salaryMax` và `deadlineAt`. Lương là số nguyên VND/tháng. Hạn nộp nhận thời điểm ISO 8601 có múi giờ.
+- `PATCH /recruiter/jobs/{jobId}` nhận các trường cần sửa. Bỏ qua trường để giữ giá trị cũ hoặc gửi `null` để xóa giá trị tùy chọn trong bản nháp. `jobId`, chủ tin và trạng thái do server quản lý.
+- Recruiter tạo tin nhận `201`. Sửa, đăng và đóng tin trả `200` cùng dữ liệu tin sau thao tác. Tin nằm ngoài quyền sở hữu trả `404 JOB_NOT_FOUND`. Thao tác sai trạng thái trả `409 INVALID_JOB_STATE`. Đăng tin còn thiếu trường hoặc có hạn nộp không hợp lệ trả `409 JOB_NOT_READY` kèm `fieldErrors`.
+- `GET /jobs` dùng `q` để tìm chuỗi trong tiêu đề, mô tả, yêu cầu và kỹ năng. `location` lọc theo chuỗi địa điểm. Cả hai so sánh không phân biệt hoa thường. `experienceLevel` và `employmentType` lọc theo mã chính xác.
+- Public sort dùng `sort=publishedAt,desc`, mặc định tin mới đăng trước. Các trường cho phép là `publishedAt`, `deadlineAt` và `title` với chiều `asc` hoặc `desc`. `jobId` làm tiêu chí phụ cùng chiều. Danh sách recruiter mặc định theo `updatedAt` rồi `jobId`, từ mới đến cũ. API trả `400` nếu offset vượt phạm vi JPA hỗ trợ.

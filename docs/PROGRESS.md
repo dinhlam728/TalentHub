@@ -12,14 +12,14 @@ Project Setup đã hoàn tất. Đã đối chiếu mã nguồn setup và README
 | Git và ignore | `main` local và GitHub cùng ở `498311f`. `backend/.env` được ignore. File này rỗng trong commit khởi tạo và đã được bỏ theo dõi từ commit `c223627`. |
 | Theo dõi mã nguồn | `backend/` và `frontend/` đều có trên GitHub, gồm Maven Wrapper, npm lockfile và `backend/.env.example`. Các thư mục build và `node_modules/` được ignore. |
 | Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md) và [API contract](API_CONTRACT.md) trong `docs/`. |
-| ERD, schema, API | Đã duyệt ERD, API contract và [schema vật lý users](USERS_SCHEMA.md). Migration V1 cho users đã được kiểm chứng trên MySQL tạm. |
+| ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md) đã được duyệt. [V1 cho users](../backend/src/main/resources/db/migration/V1__create_users.sql) và [V2 cho jobs](../backend/src/main/resources/db/migration/V2__create_jobs.sql) đã được kiểm chứng trên MySQL tạm. |
 | Authentication | Backend đăng ký, đăng nhập JWT và `GET /me` trên nhánh `feature/authentication`. Đã gom mã lỗi vào `ErrorCode` và tách handler lỗi bảo mật. Chạy lại 10 test trên MySQL tạm. Giao diện Authentication chưa triển khai. |
-| Job Management | Chuẩn bị schema vật lý trước khi triển khai. |
+| Job Management | Backend đã có tạo nháp, sửa, đăng, đóng, danh sách và chi tiết theo quyền sở hữu. API công khai tìm kiếm, lọc, sắp xếp và phân trang tin đăng còn hạn. Kiểm chứng trên MySQL tạm cùng bộ hồi quy Authentication. |
 | Profile, Application | Chưa triển khai. |
 
 ## Việc tiếp theo
 
-Review Authentication. Bước kỹ thuật tiếp theo là hoàn thiện schema jobs và Job Management.
+Review backend Job Management trên nhánh `feature/job-management`. Hạng mục kỹ thuật kế tiếp là chuẩn bị schema và API Candidate Profile.
 
 ## Quyết định và ràng buộc
 
@@ -29,6 +29,27 @@ Review Authentication. Bước kỹ thuật tiếp theo là hoàn thiện schema
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-17 - Backend Job Management
+
+- Thêm module `job` gồm API, service, entity, repository và Specification. Recruiter quản lý tin mình sở hữu qua ID lấy từ JWT. Truy vấn ghi khóa hàng theo `jobId` và chủ tin, rồi service kiểm tra vòng đời và điều kiện đăng. Trả `404` cho tin ngoài quyền sở hữu và `409` khi thao tác sai trạng thái.
+- `PATCH` giữ trường bị bỏ qua và cho phép xóa giá trị tùy chọn bằng `null`. API công khai kết hợp predicate trạng thái, hạn nộp và các bộ lọc trước khi phân trang. Thêm `PageResponse`, kiểm tra tham số chung và ghi quy ước sort trong API contract.
+- Chạy `./mvnw.cmd -B -ntp verify` với JDK 25 trên MySQL 8.0.45 tạm, sau khi khởi tạo V1 và nâng lên V2. 17 test pass, gồm 7 test Job Management và 10 test Authentication. Ca đăng đồng thời trả một `200` và một `409`. Kiểm tra JDBC tiếp tục xác nhận dữ liệu V1 và ràng buộc V2. Database tạm đã được dọn.
+- Thay đổi lần này tập trung vào backend Job Management. Mốc tiếp theo là Candidate Profile. Ôn tập khóa ghi trong giao dịch, truy vấn gắn quyền sở hữu và sắp xếp ổn định khi phân trang.
+
+### 2026-12-17 - Migration V2 cho bảng jobs
+
+- Thêm `backend/src/main/resources/db/migration/V2__create_jobs.sql` theo schema đã duyệt, gồm khóa ngoại recruiter có `ON DELETE RESTRICT`, ràng buộc lương, mã trạng thái và trường bắt buộc khi đăng, cùng hai index ghép.
+- Trên MySQL 8.0.45 tạm, chạy `./mvnw.cmd -B -ntp test '-Dspring.flyway.target=1' '-Dtest=TalenthubApplicationTests#contextLoads'` với JDK 25. Test pass và Flyway chỉ áp dụng V1. Sau khi thêm recruiter giả, chạy `./mvnw.cmd -B -ntp verify` để nâng lên V2. Cả 10 test backend pass.
+- Kiểm tra JDBC xác nhận dữ liệu recruiter từ V1 còn nguyên, hai index đúng thứ tự cột và chiều sắp xếp. Bản nháp trùng tiêu đề, đăng và đóng tin hợp lệ đều được chấp nhận. MySQL từ chối dữ liệu đăng hoặc đóng thiếu trường, mã enum sai, lương âm hoặc đảo khoảng và khóa ngoại recruiter không hợp lệ. Thử xóa recruiter có tin bị chặn theo `RESTRICT`. Database tạm đã được dọn.
+- Thay đổi chỉ gồm migration và nhật ký. Bước tiếp theo khi được yêu cầu là Job Management. Ôn tập nâng cấp schema có dữ liệu và cách khóa ngoại, `CHECK` cùng index ghép hỗ trợ nghiệp vụ.
+
+### 2026-12-17 - Duyệt schema vật lý bảng jobs
+
+- Đã lưu bản duyệt trong `docs/JOBS_SCHEMA.md`, thêm liên kết từ `docs/ERD.md` và cập nhật nhật ký.
+- Chốt mỗi đợt tuyển có ID riêng, bản nháp chỉ cần tiêu đề, lương tùy chọn theo VND/tháng, danh sách mã cấp độ và loại việc. Hai index ghép phục vụ danh sách recruiter và danh sách công khai.
+- Đã kiểm tra liên kết và `git diff --check`. Thay đổi lần này chỉ gồm tài liệu nên build và test chưa được chạy lại.
+- Bước tiếp theo khi được yêu cầu là tạo migration `jobs`. Ôn tập điều kiện đăng tin ở service, ràng buộc dữ liệu ở database và cách chọn thứ tự cột trong index ghép.
+
 ### 2026-12-17 - Chuẩn hóa mã lỗi Authentication
 
 - Gom mã lỗi, status và thông báo mặc định vào `common.exception.ErrorCode`. `ApiException` và `GlobalExceptionHandler` dùng bảng mã này để trả JSON theo hợp đồng.
