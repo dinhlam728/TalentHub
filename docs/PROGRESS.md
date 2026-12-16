@@ -2,30 +2,88 @@
 
 ## Trạng thái hiện tại (2026-12-17)
 
-Project Setup đã qua kiểm tra kỹ thuật trên máy local. Cần review, commit và push trực tiếp lên `main`.
+Project Setup đã hoàn tất. Đã đối chiếu mã nguồn setup và README mới trên `main` local với GitHub ở commit `498311f`.
 
 | Hạng mục | Trạng thái |
 |---|---|
 | Backend | Maven 3.10.2, JDK 25.0.1 và Spring Boot 4.2.0 chạy được. Shell mặc định vẫn trỏ JDK 21 nên phiên kiểm tra đặt `JAVA_HOME` và `PATH` riêng. |
-| Frontend | React 19.3.1, TypeScript 6.0.3, Vite 8.4.4, Node.js 22.13.0 và npm 10.9.2 đã qua cài đặt từ lockfile, lint, build và HTTP smoke test. |
+| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Đã chuyển App vào `src/app/` và chạy lại lint, build thành công với Node.js 22.13.0. |
 | MySQL và môi trường | MySQL 8.0.45, mặc định `localhost:3306/talenthub`. Spring đọc `backend/.env` khi chạy trong `backend/`. Kết nối bằng JDBC và `SELECT 1` thành công. |
-| Git và ignore | Xác minh trực tiếp `main` trên GitHub ở `c1207a8`. Commit này có `.gitignore` và `backend/.env`, cả hai rỗng. Không có giá trị từ file `.env` trong lịch sử Git quan sát được. Đã stage việc bỏ theo dõi `backend/.env` và xác nhận hash file local giữ nguyên. |
-| Theo dõi mã nguồn | Các file setup của backend và frontend đã được stage trên `main`. |
-| Tài liệu | Đã có README ở root, `AGENTS.md`, `docs/PROJECT_SCOPE.md` và nhật ký này. |
-| ERD, schema, API | Chưa thiết kế hoặc duyệt thiết kế. |
-| Authentication, Job, Profile, Application | Chưa triển khai. |
+| Git và ignore | `main` local và GitHub cùng ở `498311f`. `backend/.env` được ignore. File này rỗng trong commit khởi tạo và đã được bỏ theo dõi từ commit `c223627`. |
+| Theo dõi mã nguồn | `backend/` và `frontend/` đều có trên GitHub, gồm Maven Wrapper, npm lockfile và `backend/.env.example`. Các thư mục build và `node_modules/` được ignore. |
+| Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md) và [API contract](API_CONTRACT.md) trong `docs/`. |
+| ERD, schema, API | Đã duyệt ERD, API contract và [schema vật lý users](USERS_SCHEMA.md). Migration V1 cho users đã được kiểm chứng trên MySQL tạm. |
+| Authentication | Backend đăng ký, đăng nhập JWT và `GET /me` trên nhánh `feature/authentication`. Đã gom mã lỗi vào `ErrorCode` và tách handler lỗi bảo mật. Chạy lại 10 test trên MySQL tạm. Giao diện Authentication chưa triển khai. |
+| Job Management | Chuẩn bị schema vật lý trước khi triển khai. |
+| Profile, Application | Chưa triển khai. |
 
 ## Việc tiếp theo
 
-Review và commit các file setup trên `main`, push lên GitHub và xác nhận cả backend lẫn frontend đều hiển thị. Hạng mục kỹ thuật kế tiếp là phác thảo ERD và API contract v0.1, ưu tiên khóa ngoại, ràng buộc một hồ sơ trên mỗi cặp candidate/job và dữ liệu snapshot/audit.
+Review Authentication. Bước kỹ thuật tiếp theo là hoàn thiện schema jobs và Job Management.
 
 ## Quyết định và ràng buộc
 
 - Monorepo gồm `backend/`, `frontend/`, `docs/`. Chỉ tách nhánh cho tính năng hoặc kiểm thử trước khi gộp vào `main`. Tên nhánh mô tả công việc, theo dạng `feature/<tính-năng>` hoặc `test/<nội-dung>`. Dùng Conventional Commits. Developer kiểm soát commit và push.
 - Giữ TypeScript theo scaffold hiện có. Backend dùng cổng 8080, Vite dùng cổng 5173. Kết nối MySQL dùng `DB_URL` (có mặc định), `DB_USERNAME` và `DB_PASSWORD`.
 - Giữ `ddl-auto: none`. `contextLoads` hiện kiểm tra Spring context với MySQL thật ở môi trường local, cần MySQL để chạy `verify`.
+- Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-17 - Chuẩn hóa mã lỗi Authentication
+
+- Gom mã lỗi, status và thông báo mặc định vào `common.exception.ErrorCode`. `ApiException` và `GlobalExceptionHandler` dùng bảng mã này để trả JSON theo hợp đồng.
+- Chuyển luồng kiểm tra mật khẩu và cấp JWT vào `AuthService.login`. `AuthController` chuyển tiếp request và đặt header `Cache-Control: no-store`.
+- Tách `ApiSecurityErrorHandler` vào `common.security`. Handler dùng chung `ApiError` cho lỗi ở security filter và giữ header `WWW-Authenticate` do Spring Security tạo.
+- Chạy `./mvnw.cmd -B -ntp clean verify` với JDK 25 trên MySQL tạm. 10 test pass, gồm hai ca hồi quy cho JSON sai định dạng và role bị từ chối. Kiểm thử HTTP qua JAR cũng xác nhận recruiter đăng nhập và gọi được `/me` qua hai lần khởi động. Database tạm đã được dọn. `git diff --check` đạt.
+- Bước tiếp theo là review Authentication trước Job Management. Phân trang sẽ được triển khai cùng danh sách Jobs. Ôn tập cách dùng mã lỗi ổn định và cách service điều phối luồng đăng nhập.
+
+### 2026-12-17 - Tách package Authentication và chuyển App
+
+- Sắp xếp các lớp Authentication theo API, service, persistence và security. Chuyển `ApiError` sang `common.api`, dùng `ApiException` và `GlobalExceptionHandler` trong `common.exception`. Spring MVC và security filter cùng trả định dạng `code`, `message` và `fieldErrors` khi có lỗi theo trường.
+- Chuyển `App.tsx` và `App.css` vào `frontend/src/app/`. Cập nhật import từ `main.tsx` và đường dẫn tới assets.
+- Chạy `./mvnw.cmd -B -ntp clean verify` trên MySQL tạm với JDK 25. 8 test pass, 0 lỗi. Kiểm thử HTTP qua JAR xác nhận recruiter đăng nhập và gọi được `/me` ở lần khởi động đầu và lần khởi động lại. Database tạm đã được dọn.
+- `npm.cmd run lint` và `npm.cmd run build` đều pass trong `frontend/`. `git diff --check` đạt.
+- Bước tiếp theo là review Authentication trước Job Management. Ôn tập ranh giới package và sự khác nhau giữa xử lý lỗi ở Spring MVC và ở security filter.
+
+### 2026-12-17 - Authentication v0.1
+
+- Đã ánh xạ bảng `users` và triển khai `POST /api/v1/auth/register`, `POST /api/v1/auth/login` và `GET /api/v1/me` trong package `com.talenthub.auth`. Cập nhật `application.yaml`, `backend/.env.example`, bài test backend và [API contract](API_CONTRACT.md).
+- Đăng ký chuẩn hóa email, băm mật khẩu bằng PBKDF2-HMAC-SHA256 và chỉ gán `CANDIDATE`. Database chặn email trùng. Đăng nhập cấp JWT HS256 với hạn 1 giờ. Resource Server xác thực token, còn `/me` tra tài khoản theo ID trong claim `sub`.
+- Backend cần `JWT_SECRET` chứa Base64 của ít nhất 32 byte ngẫu nhiên. Có thể tạo recruiter ban đầu qua `RECRUITER_EMAIL` và `RECRUITER_PASSWORD`. Chạy lại giữ nguyên tài khoản recruiter đã có.
+- Chạy `./mvnw.cmd -B -ntp verify` với JDK 25 và MySQL tạm. 8 test pass, 0 lỗi. Kiểm thử HTTP qua JAR xác nhận recruiter đăng nhập và gọi được `/me` ở lần chạy đầu và sau khi khởi động lại. Database tạm đã được dọn. Lần chạy đầu của bộ test có một assertion header quá chặt vì Spring Security 7.2 thêm metadata. Đã sửa assertion để kiểm tra Bearer và chạy lại thành công.
+- Mốc tiếp theo là review Authentication trước Job Management. Ôn tập xác thực stateless qua JWT, xác thực mật khẩu bằng hash và dùng ràng buộc `UNIQUE` để xử lý email trùng đồng thời.
+
+### 2026-12-17 - Migration V1 cho bảng users
+
+- Thêm Flyway starter và module MySQL vào `backend/pom.xml`. Thêm `backend/src/main/resources/db/migration/V1__create_users.sql` đúng schema sáu cột đã duyệt. Hibernate giữ `ddl-auto: none`. Thay đổi chức năng chỉ gồm migration.
+- Chạy `./mvnw.cmd -B -ntp verify` rồi `./mvnw.cmd -B -ntp test` với JDK 25 trên cùng một database MySQL tạm. Cả hai lần pass 1 test. Flyway áp dụng V1 lần đầu và báo schema đã cập nhật ở lần sau. Kiểm tra `flyway_schema_history` xác nhận đúng một bản ghi thành công của V1.
+- Kiểm tra trực tiếp bằng JDBC xác nhận sinh ID, chấp nhận hai role hợp lệ, chặn email trùng khác hoa thường và chặn `ADMIN` cùng `candidate` viết thường. Database kiểm tra đã được dọn. Database `talenthub` chính không nằm trong lần chạy này.
+- Lần thử đầu đặt thêm URL riêng cho Flyway và lỗi kết nối. Lần xác nhận dùng chung datasource Spring Boot như cấu hình ứng dụng. `git diff --check` đạt.
+- Bước tiếp theo là Authentication v0.1. Ôn tập lịch sử và checksum của migration, cùng cách collation ảnh hưởng tới `UNIQUE` và `CHECK`.
+
+### 2026-12-17 - Duyệt schema vật lý bảng users
+
+- Đã ghi thiết kế được duyệt vào `docs/USERS_SCHEMA.md`, thêm liên kết trong `docs/ERD.md` và cập nhật nhật ký.
+- Chốt khóa chính `BIGINT` có dấu, email duy nhất với collation không phân biệt hoa thường, cột mật khẩu dạng băm, `CHECK` cho hai role và timestamp do backend ghi theo UTC.
+- Kiểm tra liên kết tài liệu và `git diff --check`. Đợt này chỉ chỉnh tài liệu nên build và test ứng dụng chưa chạy lại.
+- Bước tiếp theo khi được yêu cầu là tạo migration `users` rồi triển khai Authentication. Ôn tập cách collation ảnh hưởng đến `UNIQUE` và vai trò của `CHECK` khi dữ liệu được ghi trực tiếp vào database.
+
+### 2026-12-17 - Duyệt ERD và API contract
+
+- Đã lưu thiết kế đã duyệt trong `docs/ERD.md` và `docs/API_CONTRACT.md`. Đồng bộ quy tắc đã chốt vào `docs/PROJECT_SCOPE.md` và cập nhật nhật ký.
+- Mỗi tin đại diện cho một đợt tuyển. Ràng buộc duy nhất theo `(job_id, candidate_id)` giữ một đơn mỗi đợt, kể cả khi ứng viên rút đơn hoặc bị từ chối. Đợt sau dùng `jobId` mới.
+- `cvUrl` HTTPS bắt buộc trong request nộp đơn và được lưu trong snapshot. Link CV trên hồ sơ vẫn tùy chọn. v0.1 lưu URL và dùng dịch vụ lưu trữ của ứng viên.
+- Kiểm tra tài liệu bằng `git diff --check` và đối chiếu liên kết giữa các file. Đợt này chỉ cập nhật tài liệu nên build và test ứng dụng chưa được chạy lại.
+- Bước tiếp theo là chuẩn bị schema `users` và triển khai Authentication khi được yêu cầu. Ôn tập khóa duy nhất ghép, snapshot tại thời điểm nộp và giao dịch ghi lịch sử.
+
+### 2026-12-17 - Kiểm tra cuối Project Setup
+
+- Đối chiếu `git ls-remote origin refs/heads/main` với `git rev-parse HEAD`. Cả hai cùng trỏ `498311f`. Working tree sạch trước khi cập nhật nhật ký này.
+- Backend chạy `.\mvnw.cmd -B -ntp verify` với JDK 25.0.1, kết nối MySQL 8.0.45 và pass 1 test `contextLoads`. JAR chạy được và trả HTTP 401 khi gửi `GET /` với `Accept: application/json`.
+- Frontend chạy `npm.cmd run lint` và `npm.cmd run build` thành công. Vite trả HTTP 200 cho `/src/main.tsx`.
+- Chỉ cập nhật `docs/PROGRESS.md`. Shell mặc định vẫn dùng JDK 21 và `contextLoads` cần MySQL cục bộ. Bước tiếp theo là thiết kế ERD và API contract.
+- Ôn tập commit hash để đối chiếu local với remote, và ý nghĩa của HTTP 401 từ Spring Security mặc định khi kiểm tra server.
+
 ### 2026-12-17 - Project Setup
 
 - Đã sửa `backend/mvnw.cmd` để xử lý `Target` rỗng trên PowerShell, thêm import `.env` và `DB_URL` trong `backend/src/main/resources/application.yaml`, thêm `backend/.env.example`, `README.md` và cập nhật `docs/PROGRESS.md`. Git index chỉ stage việc bỏ theo dõi `backend/.env`.
