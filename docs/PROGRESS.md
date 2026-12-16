@@ -29,6 +29,13 @@ Review Authentication. Bước kỹ thuật tiếp theo là hoàn thiện schema
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-17 - Pull request CI
+
+- Thêm `.github/workflows/ci.yml` trên `test/pr-checks` từ `dev`. GitHub Actions chạy cho PR vào `dev` và `main`.
+- Job `Backend tests` chạy Maven `verify` với JDK 25 và MySQL 8.0 tạm. Job `Frontend lint and build` dùng Node.js 22, `npm ci`, lint và build.
+- Kết quả của lần chạy đầu tiên được theo dõi ở tab Checks của PR. Sau khi cả hai job pass, review PR trước khi merge vào `dev` và cấu hình required status checks.
+- Ôn tập nhánh đích trong bộ lọc `pull_request`, service container và điều kiện merge theo kết quả CI.
+
 ### 2026-12-17 - Chuẩn hóa mã lỗi Authentication
 
 - Gom mã lỗi, status và thông báo mặc định vào `common.exception.ErrorCode`. `ApiException` và `GlobalExceptionHandler` dùng bảng mã này để trả JSON theo hợp đồng.
