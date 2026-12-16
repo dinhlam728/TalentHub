@@ -19,7 +19,7 @@ Project Setup đã hoàn tất. Đã đối chiếu mã nguồn setup và README
 
 ## Việc tiếp theo
 
-Review backend Job Management trên nhánh `feature/job-management`. Hạng mục kỹ thuật kế tiếp là chuẩn bị schema và API Candidate Profile.
+Kiểm tra hai job CI và review PR #2 từ `feature/job-management` vào `dev`. Hạng mục kỹ thuật kế tiếp là chuẩn bị schema và đối chiếu API Candidate Profile.
 
 ## Quyết định và ràng buộc
 
@@ -29,6 +29,18 @@ Review backend Job Management trên nhánh `feature/job-management`. Hạng mụ
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-17 - Đồng bộ CI vào Job Management
+
+- Gộp `origin/dev` vào `feature/job-management`. Conflict chỉ ở `docs/PROGRESS.md` vì hai nhánh cùng thêm mục vào đầu Session log. Giữ các mục đã có và đưa workflow CI từ `dev` vào nhánh tính năng.
+- Kiểm tra lại Maven `verify`, frontend lint và build trong tab Checks của PR #2 trước khi gộp vào `dev`.
+
+### 2026-12-17 - Pull request CI
+
+- Thêm `.github/workflows/ci.yml` trên `test/pr-checks`. GitHub Actions chạy cho PR vào `dev` và `main`.
+- Job `Backend tests` chạy Maven `verify` với JDK 25 và MySQL 8.0 tạm. Job `Frontend lint and build` dùng Node.js 22, `npm ci`, lint và build.
+- Hai job đã pass trên PR #3. PR #3 đã được merge vào `dev` ở `b3f284f`.
+- Ôn tập nhánh đích trong bộ lọc `pull_request`, service container và điều kiện merge theo kết quả CI.
+
 ### 2026-12-17 - Backend Job Management
 
 - Thêm module `job` gồm API, service, entity, repository và Specification. Recruiter quản lý tin mình sở hữu qua ID lấy từ JWT. Truy vấn ghi khóa hàng theo `jobId` và chủ tin, rồi service kiểm tra vòng đời và điều kiện đăng. Trả `404` cho tin ngoài quyền sở hữu và `409` khi thao tác sai trạng thái.
