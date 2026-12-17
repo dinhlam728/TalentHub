@@ -18,5 +18,8 @@ public interface JobRepository extends JpaRepository<Job, Long>, JpaSpecificatio
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Job> findForUpdateByIdAndRecruiterId(long id, long recruiterId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Job> findForUpdateById(long id);
+
     Optional<Job> findByIdAndStatusAndDeadlineAtAfter(long id, Job.Status status, LocalDateTime now);
 }

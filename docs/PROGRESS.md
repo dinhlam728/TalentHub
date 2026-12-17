@@ -15,12 +15,12 @@ Project Setup đã hoàn tất. Đã đối chiếu mã nguồn setup và README
 | ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md) đã được duyệt. [V1 cho users](../backend/src/main/resources/db/migration/V1__create_users.sql) và [V2 cho jobs](../backend/src/main/resources/db/migration/V2__create_jobs.sql) đã được kiểm chứng trên MySQL tạm. |
 | Authentication | Backend đăng ký, đăng nhập JWT và `GET /me` trên nhánh `feature/authentication`. Đã gom mã lỗi vào `ErrorCode` và tách handler lỗi bảo mật. Chạy lại 10 test trên MySQL tạm. Giao diện Authentication chưa triển khai. |
 | Job Management | Backend đã có tạo nháp, sửa, đăng, đóng, danh sách và chi tiết theo quyền sở hữu. API công khai tìm kiếm, lọc, sắp xếp và phân trang tin đăng còn hạn. Kiểm chứng trên MySQL tạm cùng bộ hồi quy Authentication. |
-| Candidate Profile | Đã triển khai `GET /me/profile`, `PUT /me/profile` và `GET /skills` trên `feature/candidate-profile`. Đã kiểm tra [migration V3](../backend/src/main/resources/db/migration/V3__create_candidate_profile_tables.sql) khi nâng cấp từ V2 và chạy 6 test cho module trên MySQL tạm. |
-| Application | Chưa triển khai. |
+| Candidate Profile | Đã triển khai `GET /me/profile`, `PUT /me/profile` và `GET /skills`. [PR #5](https://github.com/dinhlam728/TalentHub/pull/5) đã vào `dev` tại `d72e69e` sau khi cả hai check CI pass. Đã kiểm tra [migration V3](../backend/src/main/resources/db/migration/V3__create_candidate_profile_tables.sql) khi nâng cấp từ V2 và chạy 6 test cho module trên MySQL tạm. |
+| Application Management | Đã triển khai nộp, xem, rút đơn và chuyển trạng thái theo vai trò. Đã kiểm chứng [migration V4](../backend/src/main/resources/db/migration/V4__create_application_management_tables.sql) và 21 test Application trên MySQL tạm. |
 
 ## Việc tiếp theo
 
-Review Candidate Profile, sau đó mở PR từ `feature/candidate-profile` vào `dev` để chạy CI. Hạng mục kỹ thuật kế tiếp là đề xuất schema vật lý cho Application Management.
+Review backend Application Management trên `feature/application-management`, sau đó mở PR vào `dev` khi được yêu cầu. Hạng mục kỹ thuật tiếp theo là tích hợp các luồng tuyển dụng trên frontend.
 
 ## Quyết định và ràng buộc
 
@@ -30,6 +30,44 @@ Review Candidate Profile, sau đó mở PR từ `feature/candidate-profile` vào
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-17 - Backend rút đơn và chuyển trạng thái
+
+- Thêm API rút đơn và cập nhật trạng thái trong `ApplicationController`. Cập nhật `ApplicationService`, `JobApplication`, `JobApplicationRepository`, `ApplicationStatusHistory`, `SecurityConfig`, `ErrorCode` và `docs/API_CONTRACT.md`. Thêm `ApplicationTransitionTests`.
+- Điều kiện chủ đơn hoặc chủ tin nằm trong truy vấn khóa ghi. Candidate chỉ rút đơn đang xử lý. Recruiter chỉ đi từng bước hoặc từ chối đơn đang xử lý. Đơn ngoài quyền trả `404`, bước chuyển sai trả `409 INVALID_APPLICATION_STATE`.
+- Lấy trạng thái cũ sau khi khóa, cập nhật đơn và ghi lịch sử với actor lấy từ JWT trong cùng giao dịch. Cả hai endpoint trả `200` với dữ liệu tóm tắt của đơn sau khi cập nhật.
+- Chạy `./mvnw.cmd -o -B -ntp verify` với JDK 25.0.1 trên MySQL 8.0.45 tạm. 44 test pass, gồm 7 test mới và 37 test hồi quy. Khi rút và từ chối đồng thời, một request trả `200`, một request trả `409` và chỉ có một sự kiện mới. Giả lập lỗi lịch sử sau khi flush xác nhận trạng thái được rollback. `git diff --check` đạt, đã dọn container và volume tạm.
+- Ôn tập kiểm tra trạng thái sau khi khóa, phân quyền cấp bản ghi và rollback cả trạng thái lẫn lịch sử.
+
+### 2026-12-17 - Backend danh sách và chi tiết đơn
+
+- Thêm bốn API `GET` cho Candidate và Recruiter trong `ApplicationController`, cập nhật `ApplicationService`, repository đơn và lịch sử, `SecurityConfig`, `ErrorCode` và `docs/API_CONTRACT.md`. Thêm `ApplicationReadTests`.
+- Truy vấn áp dụng điều kiện chủ đơn hoặc chủ tin ngay trong database. Recruiter lọc thêm theo `jobId` và `status` trước khi phân trang. Danh sách dùng projection chỉ lấy các trường tóm tắt, sắp theo thời điểm nộp rồi ID giảm dần.
+- Chi tiết đọc snapshot và lịch sử sau khi tìm được đơn trong phạm vi sở hữu. Đơn ngoài quyền và đơn không tồn tại cùng trả `404 APPLICATION_NOT_FOUND`. Lịch sử sắp theo thời gian rồi ID tăng dần. Đóng tin không làm mất quyền xem đơn đã nộp.
+- Chạy `./mvnw.cmd -o -B -ntp verify` với JDK 25.0.1 trên MySQL 8.0.45 tạm. 37 test pass, gồm 6 test API đọc đơn và 31 test hồi quy. Đã kiểm tra phân trang, bộ lọc, dữ liệu snapshot và lịch sử, truy cập chéo tài khoản và tham số không hợp lệ. `git diff --check` đạt, đã dọn container và volume tạm.
+- Ôn tập projection khi đọc danh sách, điều kiện sở hữu trong truy vấn và sắp xếp ổn định khi phân trang. Bước tiếp theo là API rút đơn và chuyển trạng thái.
+
+### 2026-12-17 - Backend nộp đơn ứng tuyển
+
+- Thêm module `backend/src/main/java/com/talenthub/application/` và `ApplicationSubmissionTests`. Cập nhật `SecurityConfig`, `ErrorCode`, `JobRepository`, phần đọc tên kỹ năng trong `CandidateProfile` và `docs/API_CONTRACT.md`. Dùng chung kiểm tra URL trong `common/validation/WebUrls.java` với Candidate Profile.
+- Endpoint lấy ID ứng viên từ JWT, yêu cầu `cvUrl` HTTPS trong mỗi request, kiểm tra hồ sơ đủ ba trường và tin đã đăng còn hạn. Cùng ứng viên và đợt tuyển trả `409 ALREADY_APPLIED`, kể cả đơn đã rút hoặc bị từ chối.
+- Nộp đơn khóa cùng hàng `jobs` với thao tác đóng tin. Lưu JSON snapshot gồm thông tin hồ sơ, tên kỹ năng và `cvUrl` từ request, cùng sự kiện `NULL → APPLIED` trong một giao dịch. Sự kiện dùng ID ứng viên và thời điểm nộp đơn.
+- Chạy `./mvnw.cmd -o -B -ntp verify` với JDK 25.0.1 và MySQL 8.0.45 tạm. 31 test pass, gồm 8 test luồng nộp đơn và 23 test hồi quy. Hai lượt nộp đồng thời trả một `201`, một `409` và chỉ ghi một sự kiện. Đã kiểm tra tin đóng đồng thời, snapshot giữ nguyên sau khi sửa hồ sơ, và rollback đơn khi giả lập lỗi ghi lịch sử. Đã dọn container và volume tạm.
+- Ôn tập snapshot tại thời điểm nộp, phối hợp giữa khóa ghi và khóa duy nhất, và ranh giới giao dịch giữa `applications` và `application_status_history`.
+
+### 2026-12-17 - Migration V4 cho Application Management
+
+- Thêm `V4__create_application_management_tables.sql` tạo `applications` và `application_status_history` với khóa duy nhất theo ứng viên và đợt tuyển, khóa ngoại `ON DELETE RESTRICT`, index danh sách và lịch sử, cùng `CHECK` cho trạng thái và snapshot JSON dạng object.
+- Chạy `./mvnw.cmd -o -B -ntp test '-Dspring.flyway.target=3' '-Dtest=TalenthubApplicationTests#contextLoads'` với JDK 25.0.1 trên MySQL 8.0.45 tạm. Test pass, Flyway dừng ở V3. Thêm tài khoản, tin tuyển dụng, hồ sơ và liên kết kỹ năng mẫu trước khi nâng cấp.
+- Chạy `./mvnw.cmd -o -B -ntp verify` trên cùng database. Flyway áp dụng V4 đúng một lần và 23 test backend pass. Kiểm tra SQL xác nhận dữ liệu V3 còn nguyên, từ chối đơn trùng ở đợt `101` khi đơn cũ ở `WITHDRAWN` hoặc `REJECTED`, cho lưu đơn cùng ứng viên ở đợt `152`, và xác nhận các ràng buộc của snapshot, lịch sử, khóa ngoại và index. Đã dọn container và volume tạm.
+- Ôn tập kiểm tra nâng cấp có dữ liệu, `UNIQUE` ghép và giới hạn của `CHECK` trên một dòng. Bước tiếp theo là triển khai và kiểm thử luồng nộp đơn ở backend.
+
+### 2026-12-17 - Duyệt schema Application Management
+
+- Lưu bản duyệt trong `docs/APPLICATION_MANAGEMENT_SCHEMA.md`, thêm liên kết từ `docs/ERD.md` và cập nhật `docs/PROGRESS.md`. Nhánh local `feature/application-management` tạo từ `dev` sau khi xác nhận PR #5 đã merge.
+- Ghi rõ khóa duy nhất theo đợt và ứng viên, snapshot lúc nộp, danh sách trạng thái hợp lệ, khóa ngoại và index phục vụ danh sách đơn và lịch sử.
+- Ôn tập khóa duy nhất ghép, cách hiển thị `old_status` và `new_status`, và vai trò của giao dịch khi ghi lịch sử.
+- Kiểm tra liên kết tài liệu và `git diff --check`. Thay đổi lần này chỉ gồm tài liệu nên chưa chạy build hoặc test. Bước tiếp theo là migration V4.
+
 ### 2026-12-17 - Backend Candidate Profile
 
 - Thêm module `backend/src/main/java/com/talenthub/profile/` và `CandidateProfileTests`. Cập nhật phân quyền trong `SecurityConfig`, khóa hàng trong `UserAccountRepository`, lỗi `PROFILE_NOT_FOUND` trong `ErrorCode` và chi tiết response trong `docs/API_CONTRACT.md`.

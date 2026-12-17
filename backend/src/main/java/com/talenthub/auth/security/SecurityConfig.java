@@ -48,6 +48,15 @@ class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/jobs", "/api/v1/jobs/{jobId}").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/jobs/{jobId}/applications").hasRole("CANDIDATE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/me/applications",
+                                "/api/v1/me/applications/{applicationId}").hasRole("CANDIDATE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/recruiter/applications",
+                                "/api/v1/recruiter/applications/{applicationId}").hasRole("RECRUITER")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/me/applications/{applicationId}/withdraw")
+                                .hasRole("CANDIDATE")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/recruiter/applications/{applicationId}/status")
+                                .hasRole("RECRUITER")
                         .requestMatchers("/api/v1/recruiter/jobs", "/api/v1/recruiter/jobs/**").hasRole("RECRUITER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/me").hasAnyRole("CANDIDATE", "RECRUITER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/me/profile", "/api/v1/skills").hasRole("CANDIDATE")
