@@ -50,6 +50,8 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/jobs", "/api/v1/jobs/{jobId}").permitAll()
                         .requestMatchers("/api/v1/recruiter/jobs", "/api/v1/recruiter/jobs/**").hasRole("RECRUITER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/me").hasAnyRole("CANDIDATE", "RECRUITER")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/me/profile", "/api/v1/skills").hasRole("CANDIDATE")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/me/profile").hasRole("CANDIDATE")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter))
