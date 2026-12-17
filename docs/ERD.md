@@ -1,6 +1,6 @@
 # TalentHub v0.1 — ERD
 
-Thiết kế logic đã được duyệt ngày 2026-12-17. Xem schema vật lý của [users](USERS_SCHEMA.md) và [jobs](JOBS_SCHEMA.md), [API contract](API_CONTRACT.md) và [phạm vi](PROJECT_SCOPE.md).
+Thiết kế logic đã được duyệt ngày 2026-12-17. Xem schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md), [Candidate Profile](CANDIDATE_PROFILE_SCHEMA.md) và [Application Management](APPLICATION_MANAGEMENT_SCHEMA.md), cùng [API contract](API_CONTRACT.md) và [phạm vi](PROJECT_SCOPE.md).
 
 ```mermaid
 erDiagram
