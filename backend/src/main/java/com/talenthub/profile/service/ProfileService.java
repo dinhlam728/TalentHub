@@ -3,12 +3,12 @@ package com.talenthub.profile.service;
 import com.talenthub.auth.persistence.UserAccountRepository;
 import com.talenthub.common.exception.ApiException;
 import com.talenthub.common.exception.ErrorCode;
+import com.talenthub.common.validation.WebUrls;
 import com.talenthub.profile.ProfileInput;
 import com.talenthub.profile.ProfileResponse;
 import com.talenthub.profile.persistence.CandidateProfile;
 import com.talenthub.profile.persistence.CandidateProfileRepository;
 import com.talenthub.profile.persistence.SkillRepository;
-import java.net.URI;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
@@ -67,18 +67,8 @@ public class ProfileService {
     }
 
     private static void validateUrl(String field, String value, boolean httpsOnly) {
-        if (value == null) {
+        if (value == null || WebUrls.isValid(value, httpsOnly)) {
             return;
-        }
-        try {
-            URI uri = URI.create(value);
-            boolean allowedScheme = "https".equalsIgnoreCase(uri.getScheme())
-                    || (!httpsOnly && "http".equalsIgnoreCase(uri.getScheme()));
-            if (allowedScheme && uri.getHost() != null && uri.getRawUserInfo() == null && uri.getPort() <= 65535) {
-                return;
-            }
-        } catch (IllegalArgumentException ignored) {
-            // Invalid URI syntax uses the same field error as an unsupported URL.
         }
         String message = httpsOnly ? "Use a valid HTTPS URL." : "Use a valid HTTP or HTTPS URL.";
         throw new ApiException(ErrorCode.VALIDATION_ERROR, Map.of(field, message));

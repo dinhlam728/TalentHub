@@ -83,4 +83,8 @@ public class CandidateProfile {
                 experience, education, cvUrl, portfolioUrl, skillIds,
                 createdAt.toInstant(ZoneOffset.UTC), updatedAt.toInstant(ZoneOffset.UTC));
     }
+
+    public List<String> skillNames() {
+        return skills.stream().map(Skill::name).sorted().toList();
+    }
 }

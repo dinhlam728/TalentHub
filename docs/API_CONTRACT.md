@@ -25,6 +25,21 @@ Tiền tố chung là `/api/v1`. API xác định danh tính và vai trò từ t
 - Candidate cần có họ tên, email liên hệ và chức danh. Tin phải ở `PUBLISHED` và còn hạn để nhận đơn mới.
 - Với request hợp lệ, nếu đã có đơn cho cặp `jobId` và candidate hiện tại thì trả `409` với code `ALREADY_APPLIED`, kể cả khi đơn đã ở `WITHDRAWN` hoặc `REJECTED`.
 - Ví dụ, nộp lại vào `101` trả `409`. Nộp vào tin `152` có cùng chức danh có thể trả `201` nếu đợt mới còn mở, hồ sơ đủ điều kiện và link CV hợp lệ. Mỗi đơn giữ snapshot và lịch sử riêng.
+- `cvUrl` dài tối đa 2.048 ký tự. Thiếu hoặc sai định dạng trả `400 VALIDATION_ERROR` kèm `fieldErrors.cvUrl`. Tin nháp hoặc không tồn tại trả `404 JOB_NOT_FOUND`. Tin đóng hoặc hết hạn trả `409 JOB_NOT_ACCEPTING_APPLICATIONS`. Hồ sơ chưa tồn tại hoặc chưa đủ dữ liệu trả `409 PROFILE_INCOMPLETE`.
+- Snapshot giữ các trường hồ sơ và `skills` là danh sách tên kỹ năng tại lúc nộp, cùng `cvUrl` từ request. Sự kiện đầu tiên dùng ID ứng viên làm `actor_id` và cùng thời điểm với `appliedAt`.
+
+## Danh sách và chi tiết đơn
+
+- `GET /me/applications` trả các đơn của ứng viên hiện tại. `GET /recruiter/applications` trả các đơn thuộc tin của recruiter hiện tại và hỗ trợ hai bộ lọc tùy chọn `jobId` và `status`. Nếu không có đơn nào trong phạm vi sở hữu khớp bộ lọc, API trả `200` với `items: []`.
+- Mỗi mục danh sách gồm `id`, `jobId`, `status` và `appliedAt`. Danh sách sắp theo `appliedAt` giảm dần, dùng `id` giảm dần khi trùng thời điểm.
+- Hai API chi tiết trả các trường tóm tắt cùng `profileSnapshot` và `history`. Mỗi sự kiện có `id`, `actorId`, `oldStatus`, `newStatus` và `changedAt`. Lịch sử sắp theo `changedAt` rồi `id` tăng dần. Đơn ngoài quyền truy cập hoặc không tồn tại đều trả `404 APPLICATION_NOT_FOUND`. Đơn đã nộp vẫn xem được sau khi tin đóng hoặc hết hạn.
+
+## Rút đơn và chuyển trạng thái
+
+- `POST /me/applications/{applicationId}/withdraw` không cần body. Ứng viên có thể chuyển đơn của mình từ `APPLIED`, `SCREENING` hoặc `INTERVIEW` sang `WITHDRAWN`.
+- `PATCH /recruiter/applications/{applicationId}/status` nhận JSON có `status` đích. Recruiter quản lý đơn thuộc tin mình sở hữu và có thể chuyển `APPLIED → SCREENING → INTERVIEW → HIRED` từng bước, hoặc chuyển từ `APPLIED`, `SCREENING`, `INTERVIEW` sang `REJECTED`.
+- Cả hai thao tác trả `200` với `id`, `jobId`, `status` đã cập nhật và `appliedAt`. Mỗi lần chuyển thành công thêm một sự kiện lịch sử với người thực hiện và thời điểm thay đổi trong cùng giao dịch. Đơn vẫn có thể được xử lý sau khi tin đóng hoặc hết hạn.
+- Đơn không tồn tại hoặc ngoài quyền truy cập trả `404 APPLICATION_NOT_FOUND`. Bước chuyển không hợp lệ trả `409 INVALID_APPLICATION_STATE`, bao gồm thao tác lặp lại và mọi chuyển đổi từ `HIRED`, `REJECTED` hoặc `WITHDRAWN`. Body hợp lệ nhưng thiếu `status` hoặc dùng tên không hợp lệ trả `400 VALIDATION_ERROR` với `fieldErrors.status`.
 
 ## Phân trang và lỗi
 
