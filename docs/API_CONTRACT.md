@@ -54,3 +54,10 @@ Tiền tố chung là `/api/v1`. API xác định danh tính và vai trò từ t
 - Recruiter tạo tin nhận `201`. Sửa, đăng và đóng tin trả `200` cùng dữ liệu tin sau thao tác. Tin nằm ngoài quyền sở hữu trả `404 JOB_NOT_FOUND`. Thao tác sai trạng thái trả `409 INVALID_JOB_STATE`. Đăng tin còn thiếu trường hoặc có hạn nộp không hợp lệ trả `409 JOB_NOT_READY` kèm `fieldErrors`.
 - `GET /jobs` dùng `q` để tìm chuỗi trong tiêu đề, mô tả, yêu cầu và kỹ năng. `location` lọc theo chuỗi địa điểm. Cả hai so sánh không phân biệt hoa thường. `experienceLevel` và `employmentType` lọc theo mã chính xác.
 - Public sort dùng `sort=publishedAt,desc`, mặc định tin mới đăng trước. Các trường cho phép là `publishedAt`, `deadlineAt` và `title` với chiều `asc` hoặc `desc`. `jobId` làm tiêu chí phụ cùng chiều. Danh sách recruiter mặc định theo `updatedAt` rồi `jobId`, từ mới đến cũ. API trả `400` nếu offset vượt phạm vi JPA hỗ trợ.
+
+## Candidate Profile v0.1
+
+- `GET /me/profile` trả `200` với hồ sơ của ứng viên hiện tại, hoặc `404 PROFILE_NOT_FOUND` khi ứng viên chưa lưu hồ sơ.
+- `PUT /me/profile` trả `201` khi tạo lần đầu và `200` khi thay thế hồ sơ. Body nhận `fullName`, `contactEmail`, `professionalTitle`, `phone`, `summary`, `experience`, `education`, `cvUrl`, `portfolioUrl` và `skillIds`. Các trường văn bản tùy chọn, giá trị bỏ qua hoặc để trống sẽ được lưu là `null`. `cvUrl` nếu có phải là HTTPS, còn `portfolioUrl` chấp nhận HTTP hoặc HTTPS.
+- `skillIds` là mảng ID dương và bắt buộc có trong `PUT`. Gửi `[]` để bỏ toàn bộ kỹ năng. ID trùng được gộp, ID không tồn tại trả `400 VALIDATION_ERROR` với `fieldErrors.skillIds`. Response hồ sơ trả các trường đã lưu, `skillIds` theo thứ tự tăng dần, `createdAt` và `updatedAt` theo UTC.
+- `GET /skills` trả danh mục phân trang với mỗi mục gồm `id` và `name`, sắp theo tên rồi ID. Ứng viên có thể đọc danh mục trước khi tạo hồ sơ.

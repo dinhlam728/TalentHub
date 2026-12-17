@@ -12,6 +12,7 @@ public enum ErrorCode {
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "A valid access token is required."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "You do not have permission for this request."),
     JOB_NOT_FOUND(HttpStatus.NOT_FOUND, "Job was not found."),
+    PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "Candidate profile was not found."),
     JOB_NOT_READY(HttpStatus.CONFLICT, "Job is not ready to publish."),
     INVALID_JOB_STATE(HttpStatus.CONFLICT, "The current job status does not allow this action."),
     EMAIL_ALREADY_REGISTERED(HttpStatus.CONFLICT, "Email is already registered.");
