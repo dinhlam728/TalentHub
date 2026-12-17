@@ -1,26 +1,26 @@
 # TalentHub - Progress and handoff
 
-## Trạng thái hiện tại (2026-12-17)
+## Trạng thái hiện tại (2026-12-18)
 
-Project Setup đã hoàn tất. Đã đối chiếu mã nguồn setup và README mới trên `main` local với GitHub ở commit `498311f`.
+Backend v0.1 (4 module + migration V1–V4) đã được gộp vào `origin/dev` (`5bd3287`) và `origin/main` (`d6a5791`). Nhánh làm việc hiện tại là `feature/frontend-authentication` (tách từ `5bd3287`), hoàn tất nền frontend và luồng Authentication (chưa commit).
 
 | Hạng mục | Trạng thái |
 |---|---|
 | Backend | Maven 3.10.2, JDK 25.0.1 và Spring Boot 4.2.0 chạy được. Shell mặc định vẫn trỏ JDK 21 nên phiên kiểm tra đặt `JAVA_HOME` và `PATH` riêng. |
-| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Đã chuyển App vào `src/app/` và chạy lại lint, build thành công với Node.js 22.13.0. |
+| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Đã dựng nền (`QueryClientProvider`, `BrowserRouter`, Axios `/api/v1`, Vite proxy `/api`) và luồng Authentication trên `feature/frontend-authentication`. Lint và build pass với Node.js 22.13.0. |
 | MySQL và môi trường | MySQL 8.0.45, mặc định `localhost:3306/talenthub`. Spring đọc `backend/.env` khi chạy trong `backend/`. Kết nối bằng JDBC và `SELECT 1` thành công. |
-| Git và ignore | PR #2 đã vào `dev` (`3718409`), PR #4 đã vào `main` (`fd665cd`). `backend/.env` được ignore. File này rỗng trong commit khởi tạo và đã được bỏ theo dõi từ commit `c223627`. |
+| Git và ignore | PR #1–#6 đã vào `origin/dev` (`5bd3287`), PR #7 đã vào `origin/main` (`d6a5791`). Nhánh `dev` và `main` local vẫn ở `498311f` (cần đồng bộ từ `origin`). `backend/.env` được ignore và đã bỏ theo dõi từ `c223627`. |
 | Theo dõi mã nguồn | `backend/` và `frontend/` đều có trên GitHub, gồm Maven Wrapper, npm lockfile và `backend/.env.example`. Các thư mục build và `node_modules/` được ignore. |
-| Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md) và [API contract](API_CONTRACT.md) trong `docs/`. |
-| ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md) đã được duyệt. [V1 cho users](../backend/src/main/resources/db/migration/V1__create_users.sql) và [V2 cho jobs](../backend/src/main/resources/db/migration/V2__create_jobs.sql) đã được kiểm chứng trên MySQL tạm. |
-| Authentication | Backend đăng ký, đăng nhập JWT và `GET /me` trên nhánh `feature/authentication`. Đã gom mã lỗi vào `ErrorCode` và tách handler lỗi bảo mật. Chạy lại 10 test trên MySQL tạm. Giao diện Authentication chưa triển khai. |
-| Job Management | Backend đã có tạo nháp, sửa, đăng, đóng, danh sách và chi tiết theo quyền sở hữu. API công khai tìm kiếm, lọc, sắp xếp và phân trang tin đăng còn hạn. Kiểm chứng trên MySQL tạm cùng bộ hồi quy Authentication. |
-| Candidate Profile | Đã triển khai `GET /me/profile`, `PUT /me/profile` và `GET /skills`. [PR #5](https://github.com/dinhlam728/TalentHub/pull/5) đã vào `dev` tại `d72e69e` sau khi cả hai check CI pass. Đã kiểm tra [migration V3](../backend/src/main/resources/db/migration/V3__create_candidate_profile_tables.sql) khi nâng cấp từ V2 và chạy 6 test cho module trên MySQL tạm. |
-| Application Management | Đã triển khai nộp, xem, rút đơn và chuyển trạng thái theo vai trò. Đã kiểm chứng [migration V4](../backend/src/main/resources/db/migration/V4__create_application_management_tables.sql) và 21 test Application trên MySQL tạm. |
+| Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md), [API contract](API_CONTRACT.md) và 4 tài liệu schema vật lý trong `docs/`. |
+| ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md), [candidate profile](CANDIDATE_PROFILE_SCHEMA.md), [application management](APPLICATION_MANAGEMENT_SCHEMA.md) đã duyệt và kiểm chứng migration V1–V4 trên MySQL tạm. |
+| Authentication | Backend hoàn tất (đã vào `main`). Frontend trên `feature/frontend-authentication` đã có đăng ký, đăng nhập, đăng xuất, gọi `/me`, lưu token vào `sessionStorage` (Zustand), xóa cache TanStack Query khi đổi phiên và bảo vệ route theo vai trò (`/candidate`, `/recruiter`). Đã lint, build và smoke test với backend thật. |
+| Job Management | Backend hoàn tất (đã vào `main`). Frontend chưa triển khai. |
+| Candidate Profile | Backend hoàn tất (đã vào `main`, PR #5 `d72e69e`). Frontend chưa triển khai. |
+| Application Management | Backend hoàn tất (đã vào `main`, PR #6 `5bd3287` và PR #7 `d6a5791`, 21 test). Frontend chưa triển khai. |
 
 ## Việc tiếp theo
 
-Review backend Application Management trên `feature/application-management`, sau đó mở PR vào `dev` khi được yêu cầu. Hạng mục kỹ thuật tiếp theo là tích hợp các luồng tuyển dụng trên frontend.
+Developer review thay đổi trên `feature/frontend-authentication`, commit và mở PR vào `dev` (đồng bộ nhánh `dev`/`main` local từ `origin` trước khi tách nhánh mới). Sau đó chuyển sang các màn hình nghiệp vụ frontend (Public Jobs, Recruiter Jobs, Candidate Profile, Applications); cân nhắc thêm Axios interceptor cho `Bearer`/`401` dùng chung và chốt phương án bổ sung `jobTitle`/`candidateName` cho API danh sách đơn khi đến phần UI đơn ứng tuyển.
 
 ## Quyết định và ràng buộc
 
@@ -30,6 +30,30 @@ Review backend Application Management trên `feature/application-management`, sa
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-18 - Frontend nền và Authentication (review & hoàn thiện)
+
+- Triển khai ban đầu bởi Codex trên nhánh `feature/frontend-authentication` (từ `5bd3287`), sau đó review độc lập, smoke test end-to-end và hoàn thiện các lỗi xác minh được.
+- Files thay đổi: `frontend/index.html`, `frontend/vite.config.ts`, `frontend/src/main.tsx`, `frontend/src/index.css`, `frontend/src/app/App.tsx`, `frontend/src/app/App.css`, `frontend/src/shared/api/client.ts`, `frontend/src/shared/query/queryClient.ts`, `frontend/src/modules/auth/{authApi.ts,AuthForm.tsx,session.ts,useCurrentAccount.ts}`, `docs/PROGRESS.md`.
+- Kiến trúc frontend Auth:
+  - Vite proxy `/api` sang `TALENTHUB_API_TARGET` (mặc định `http://localhost:8080`). Axios dùng `baseURL: '/api/v1'`.
+  - Zustand (`useSession`) lưu `accessToken` trong `sessionStorage` theo phiên tab; mỗi lần đổi token tăng `revision` và gọi `queryClient.clear()` để xóa toàn bộ cache theo tài khoản.
+  - TanStack Query (`useCurrentAccount`) gọi `GET /me` bằng `skipToken` khi chưa có token và tự xóa phiên khi `/me` trả `401`.
+  - React Hook Form + Zod (`AuthForm`) kiểm tra email và mật khẩu (15–128 ký tự khi đăng ký), điều hướng đăng ký thành công sang `/login` kèm prefill email. `App.tsx` bảo vệ route `/candidate` và `/recruiter` theo `account.role`.
+- Lỗi đã phát hiện và sửa trong quá trình review:
+  - `App.tsx`: `<Spinner>` (mặc định render `<div>`) đặt bên trong `<p className="session-status">` gây lỗi React DOM nesting (`<div> cannot be a descendant of <p>`) trên console khi đăng nhập/reload. Đã đổi sang `<div className="session-status" role="status">` cùng `<Spinner as="span" ... />` và khóa nút `Try again` khi `account.isFetching`.
+  - `AuthForm.tsx`: bổ sung kiểm tra mật khẩu không chỉ gồm khoảng trắng để khớp `@NotBlank` của backend, và ẩn alert xanh `"Account created"` khi xuất hiện lỗi server mới trên form đăng nhập.
+- Kiểm chứng thực tế:
+  - `npm.cmd run lint` và `npm.cmd run build` (`tsc -b && vite build`) trong `frontend/` đều pass (exit 0, Node.js 22.13.0) sau khi sửa.
+  - Đóng gói backend (`./mvnw.cmd -o -B -ntp -q package -DskipTests`, JDK 25) và chạy JAR với MySQL 8.0 tạm + Vite dev server (`localhost:5173`).
+  - API smoke test qua Vite proxy pass: đăng ký (201, chuẩn hóa email), email trùng (409), mật khẩu ngắn (400), sai mật khẩu (401), đăng nhập và `GET /me` cho cả Candidate và Recruiter (200), token hỏng (401).
+  - Browser UI smoke test trên `http://localhost:5173`: 11/12 kịch bản đầu pass (redirect `/`, validate client email & mật khẩu <15 ký tự, đăng ký + prefill, trùng email 409, sai mật khẩu 401, đăng nhập Candidate/Recruiter, guard chéo vai trò và `/login`, reload giữ phiên, đăng xuất và chặn truy cập lại) + 3/3 kịch bản kiểm chứng lại sau khi sửa pass với 0 console error (reload `/recruiter`, chặn mật khẩu 15 khoảng trắng trên `/register`, đăng nhập lại Candidate).
+  - Đã dừng backend/Vite tạm và xóa container + volume `talenthub-smoke-mysql`.
+- Hạn chế / nợ kỹ thuật cần lưu ý:
+  - Kịch bản chèn token hỏng vào `sessionStorage` để kiểm tra tự động đăng xuất khi `/me -> 401` bị chặn bởi sandbox trình duyệt (không cho chạy JS eval/DevTools); mới kiểm chứng API `/me -> 401` và đọc luồng `useCurrentAccount.ts`.
+  - Chưa cài Axios request/response interceptor trong `shared/api/client.ts` (hiện `getMe` truyền header `Authorization` thủ công). Nên bổ sung trước khi triển khai các API bảo vệ ở module Profile/Jobs/Applications để tránh lặp header và xử lý hết hạn JWT tập trung (nhớ không xóa phiên nhầm khi `/auth/login` trả `401`).
+  - Các file asset mẫu (`frontend/public/favicon.svg`, `frontend/public/icons.svg`, `frontend/src/assets/*`) chưa dọn.
+- Ôn tập: quy tắc lồng thẻ HTML với React-Bootstrap `<Spinner>` (`as="span"`), đồng bộ ràng buộc client/server (`@NotBlank`), tách client session state (Zustand) khỏi server state (TanStack Query + `queryClient.clear()`), và thiết kế Axios interceptor an toàn trước mã `401` từ `/auth/login`.
+
 ### 2026-12-17 - Backend rút đơn và chuyển trạng thái
 
 - Thêm API rút đơn và cập nhật trạng thái trong `ApplicationController`. Cập nhật `ApplicationService`, `JobApplication`, `JobApplicationRepository`, `ApplicationStatusHistory`, `SecurityConfig`, `ErrorCode` và `docs/API_CONTRACT.md`. Thêm `ApplicationTransitionTests`.
