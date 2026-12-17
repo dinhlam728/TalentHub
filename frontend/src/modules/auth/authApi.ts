@@ -1,5 +1,4 @@
-import { isAxiosError } from 'axios'
-import { api } from '../../shared/api/client'
+import { api, getApiError } from '../../shared/api/client'
 
 export type Role = 'CANDIDATE' | 'RECRUITER'
 
@@ -28,24 +27,20 @@ export async function login(credentials: Credentials) {
   return data.accessToken
 }
 
-export async function getMe(accessToken: string, signal: AbortSignal) {
-  const { data } = await api.get<Account>('/me', {
-    headers: { Authorization: `Bearer ${accessToken}` },
-    signal,
-  })
+export async function getMe(signal: AbortSignal) {
+  const { data } = await api.get<Account>('/me', { signal })
   return data
 }
 
 export function authErrorMessage(error: unknown) {
-  if (isAxiosError<{ code: string }>(error)) {
-    switch (error.response?.data?.code) {
-      case 'INVALID_CREDENTIALS':
-        return 'Email or password is incorrect.'
-      case 'EMAIL_ALREADY_REGISTERED':
-        return 'An account already exists for this email.'
-      case 'VALIDATION_ERROR':
-        return 'Check your email and password and try again.'
-    }
+  switch (getApiError(error)?.code) {
+    case 'INVALID_CREDENTIALS':
+      return 'Email or password is incorrect.'
+    case 'EMAIL_ALREADY_REGISTERED':
+      return 'An account already exists for this email.'
+    case 'VALIDATION_ERROR':
+      return 'Check your email and password and try again.'
+    default:
+      return 'Could not complete the request. Please try again.'
   }
-  return 'Could not complete the request. Please try again.'
 }
