@@ -3,6 +3,8 @@ import { Link, NavLink, Navigate, Outlet, Route, Routes } from 'react-router-dom
 import { AuthForm } from '../modules/auth/AuthForm'
 import type { Account, Role } from '../modules/auth/authApi'
 import { useCurrentAccount } from '../modules/auth/useCurrentAccount'
+import { PublicJobDetailPage } from '../modules/jobs/PublicJobDetailPage'
+import { PublicJobsPage } from '../modules/jobs/PublicJobsPage'
 import { RecruiterJobCreatePage } from '../modules/jobs/RecruiterJobCreatePage'
 import { RecruiterJobDetailPage } from '../modules/jobs/RecruiterJobDetailPage'
 import { RecruiterJobsPage } from '../modules/jobs/RecruiterJobsPage'
@@ -17,7 +19,8 @@ function CandidateHome({ account }: { account: Account }) {
   return (
     <section className="workspace-card" aria-labelledby="workspace-heading">
       <h1 id="workspace-heading">Candidate home</h1>
-      <p>Signed in as <strong>{account.email}</strong></p>
+      <p className="mb-3">Signed in as <strong>{account.email}</strong></p>
+      <Link className="btn btn-primary" to="/jobs">Browse open jobs</Link>
     </section>
   )
 }
@@ -31,31 +34,44 @@ function RequireRole({ account, role }: { account: Account | undefined; role: Ro
 function App() {
   const { accessToken, account, sessionRejected, signOut } = useCurrentAccount()
   const currentAccount = accessToken ? account.data : undefined
-  const defaultPath = currentAccount ? homePath[currentAccount.role] : '/login'
+  const authRedirectPath = currentAccount ? homePath[currentAccount.role] : '/jobs'
 
   return (
     <div className="app-shell">
       <header className="app-header">
         <Container className="app-header-content">
           <div className="d-flex align-items-center gap-4">
-            <Link className="brand" to="/" aria-label="TalentHub home">
+            <Link className="brand" to="/jobs" aria-label="TalentHub home">
               <span className="brand-mark" aria-hidden="true">TH</span>
               <span>TalentHub</span>
             </Link>
-            {currentAccount?.role === 'RECRUITER' && (
-              <nav aria-label="Recruiter navigation" className="app-nav">
+            <nav aria-label="Primary navigation" className="app-nav">
+              <NavLink to="/jobs" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
+                Jobs
+              </NavLink>
+              {currentAccount?.role === 'RECRUITER' && (
                 <NavLink to="/recruiter/jobs" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
                   My jobs
                 </NavLink>
-              </nav>
-            )}
+              )}
+              {currentAccount?.role === 'CANDIDATE' && (
+                <NavLink to="/candidate" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
+                  My home
+                </NavLink>
+              )}
+            </nav>
           </div>
-          {accessToken && (
+          {accessToken ? (
             <div className="d-flex align-items-center gap-3">
               {currentAccount && (
                 <span className="account-email d-none d-sm-inline">{currentAccount.email}</span>
               )}
               <Button variant="outline-primary" size="sm" onClick={signOut}>Sign out</Button>
+            </div>
+          ) : (
+            <div className="d-flex align-items-center gap-2">
+              <Link className="btn btn-outline-primary btn-sm" to="/login">Sign in</Link>
+              <Link className="btn btn-primary btn-sm" to="/register">Register</Link>
             </div>
           )}
         </Container>
@@ -75,12 +91,14 @@ function App() {
           </Alert>
         ) : (
           <Routes>
-            <Route path="/" element={<Navigate to={defaultPath} replace />} />
+            <Route path="/" element={<Navigate to="/jobs" replace />} />
+            <Route path="/jobs" element={<PublicJobsPage />} />
+            <Route path="/jobs/:jobId" element={<PublicJobDetailPage account={currentAccount} />} />
             <Route path="/login" element={currentAccount
-              ? <Navigate to={defaultPath} replace />
+              ? <Navigate to={authRedirectPath} replace />
               : <AuthForm key="login" mode="login" />} />
             <Route path="/register" element={currentAccount
-              ? <Navigate to={defaultPath} replace />
+              ? <Navigate to={authRedirectPath} replace />
               : <AuthForm key="register" mode="register" />} />
 
             <Route element={<RequireRole account={currentAccount} role="CANDIDATE" />}>
@@ -97,7 +115,7 @@ function App() {
             <Route path="*" element={
               <section className="workspace-card">
                 <h1>Page not found</h1>
-                <Link to={defaultPath}>Back to home</Link>
+                <Link to="/jobs">Back to open jobs</Link>
               </section>
             } />
           </Routes>

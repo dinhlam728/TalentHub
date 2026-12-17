@@ -8,6 +8,7 @@ import {
   updateRecruiterJob,
 } from './recruiterJobsApi'
 import type { JobDraftPayload } from './jobTypes'
+import { publicJobKeys } from './usePublicJobs'
 
 export const recruiterJobKeys = {
   all: ['recruiter', 'jobs'] as const,
@@ -61,6 +62,7 @@ export function usePublishRecruiterJob() {
     onSuccess: (published) => {
       queryClient.setQueryData(recruiterJobKeys.detail(published.jobId), published)
       void queryClient.invalidateQueries({ queryKey: recruiterJobKeys.lists() })
+      void queryClient.invalidateQueries({ queryKey: publicJobKeys.all })
     },
   })
 }
@@ -72,6 +74,7 @@ export function useCloseRecruiterJob() {
     onSuccess: (closed) => {
       queryClient.setQueryData(recruiterJobKeys.detail(closed.jobId), closed)
       void queryClient.invalidateQueries({ queryKey: recruiterJobKeys.lists() })
+      void queryClient.invalidateQueries({ queryKey: publicJobKeys.all })
     },
   })
 }
