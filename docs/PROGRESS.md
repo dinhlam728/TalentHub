@@ -2,25 +2,25 @@
 
 ## Trạng thái hiện tại (2026-12-18)
 
-Backend v0.1 (4 module + migration V1–V4) đã được gộp vào `origin/dev` (`5bd3287`) và `origin/main` (`d6a5791`). Nhánh làm việc hiện tại là `feature/frontend-authentication` (tách từ `5bd3287`), hoàn tất nền frontend và luồng Authentication (chưa commit).
+Backend v0.1 (4 module + migration V1–V4) và Frontend Authentication đã đồng bộ trên cả `dev` (`a53428b`, PR #9) lẫn `main` (`4bd4fc8`, PR #10). Nhánh làm việc hiện tại là `feature/frontend-recruiter-jobs` (tách từ `dev`), hoàn tất Axios interceptor dùng chung và Recruiter Job Management trên frontend (chưa commit).
 
 | Hạng mục | Trạng thái |
 |---|---|
 | Backend | Maven 3.10.2, JDK 25.0.1 và Spring Boot 4.2.0 chạy được. Shell mặc định vẫn trỏ JDK 21 nên phiên kiểm tra đặt `JAVA_HOME` và `PATH` riêng. |
-| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Đã dựng nền (`QueryClientProvider`, `BrowserRouter`, Axios `/api/v1`, Vite proxy `/api`) và luồng Authentication trên `feature/frontend-authentication`. Lint và build pass với Node.js 22.13.0. |
+| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Đã có nền (`QueryClientProvider`, `BrowserRouter`, Axios `/api/v1` kèm request/response interceptor, Vite proxy `/api`), luồng Authentication và Recruiter Job Management. Lint và build pass với Node.js 22.13.0. |
 | MySQL và môi trường | MySQL 8.0.45, mặc định `localhost:3306/talenthub`. Spring đọc `backend/.env` khi chạy trong `backend/`. Kết nối bằng JDBC và `SELECT 1` thành công. |
-| Git và ignore | PR #1–#6 đã vào `origin/dev` (`5bd3287`), PR #7 đã vào `origin/main` (`d6a5791`). Nhánh `dev` và `main` local vẫn ở `498311f` (cần đồng bộ từ `origin`). `backend/.env` được ignore và đã bỏ theo dõi từ `c223627`. |
+| Git và ignore | PR #8 (`feature/frontend-authentication`), PR #9 (`main → dev`, `a53428b`) và PR #10 (`dev → main`, `4bd4fc8`) đã đồng bộ `dev` và `main` cả local lẫn `origin`. Nhánh hiện tại: `feature/frontend-recruiter-jobs` (chưa commit). `backend/.env` được ignore. |
 | Theo dõi mã nguồn | `backend/` và `frontend/` đều có trên GitHub, gồm Maven Wrapper, npm lockfile và `backend/.env.example`. Các thư mục build và `node_modules/` được ignore. |
 | Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md), [API contract](API_CONTRACT.md) và 4 tài liệu schema vật lý trong `docs/`. |
 | ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md), [candidate profile](CANDIDATE_PROFILE_SCHEMA.md), [application management](APPLICATION_MANAGEMENT_SCHEMA.md) đã duyệt và kiểm chứng migration V1–V4 trên MySQL tạm. |
-| Authentication | Backend hoàn tất (đã vào `main`). Frontend trên `feature/frontend-authentication` đã có đăng ký, đăng nhập, đăng xuất, gọi `/me`, lưu token vào `sessionStorage` (Zustand), xóa cache TanStack Query khi đổi phiên và bảo vệ route theo vai trò (`/candidate`, `/recruiter`). Đã lint, build và smoke test với backend thật. |
-| Job Management | Backend hoàn tất (đã vào `main`). Frontend chưa triển khai. |
+| Authentication | Backend và Frontend hoàn tất (đã vào `dev` và `main`). Trên nhánh `feature/frontend-recruiter-jobs` đã chuyển `GET /me` sang dùng chung Axios interceptor cho `Bearer` và tự xóa phiên khi `401`. |
+| Job Management | Backend hoàn tất (đã vào `main`). Frontend phần Recruiter (`/recruiter/jobs`, tạo/sửa nháp, publish, close, phân trang URL) hoàn tất và đã smoke test E2E trên `feature/frontend-recruiter-jobs`. Phần Public Jobs (danh sách & chi tiết công khai) chưa triển khai. |
 | Candidate Profile | Backend hoàn tất (đã vào `main`, PR #5 `d72e69e`). Frontend chưa triển khai. |
 | Application Management | Backend hoàn tất (đã vào `main`, PR #6 `5bd3287` và PR #7 `d6a5791`, 21 test). Frontend chưa triển khai. |
 
 ## Việc tiếp theo
 
-Developer review thay đổi trên `feature/frontend-authentication`, commit và mở PR vào `dev` (đồng bộ nhánh `dev`/`main` local từ `origin` trước khi tách nhánh mới). Sau đó chuyển sang các màn hình nghiệp vụ frontend (Public Jobs, Recruiter Jobs, Candidate Profile, Applications); cân nhắc thêm Axios interceptor cho `Bearer`/`401` dùng chung và chốt phương án bổ sung `jobTitle`/`candidateName` cho API danh sách đơn khi đến phần UI đơn ứng tuyển.
+Developer review thay đổi trên `feature/frontend-recruiter-jobs`, commit và mở PR vào `dev`. Tiếp theo triển khai **Public Jobs** (danh sách & chi tiết tin công khai với tìm kiếm/lọc/sort/phân trang trên URL, làm trang vào chính cho Guest và tài khoản đăng nhập), rồi **Candidate Profile**, sau đó chốt bổ sung `jobTitle`/`candidateName` (nếu cần) và làm **Application Workflow**.
 
 ## Quyết định và ràng buộc
 
@@ -30,6 +30,28 @@ Developer review thay đổi trên `feature/frontend-authentication`, commit và
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-18 - Frontend Axios interceptor và Recruiter Job Management
+
+- Triển khai trên nhánh `feature/frontend-recruiter-jobs` (tách từ `dev` tại `a53428b`).
+- Files thay đổi:
+  - `frontend/src/shared/api/client.ts`: thêm `ApiErrorBody`, `PageResponse<T>`, `getApiError` và `configureApiAuth` (Axios request interceptor tự gắn `Authorization: Bearer` cho các request ngoài `/auth/login`, `/auth/register`; response interceptor tự xóa phiên khi nhận `401` trên request có gắn đúng `accessToken` hiện tại).
+  - `frontend/src/main.tsx`, `frontend/src/modules/auth/{authApi.ts,useCurrentAccount.ts}`: đăng ký interceptor một lần khi khởi động và bỏ truyền tay `accessToken` trong `getMe`.
+  - `frontend/src/modules/jobs/{jobTypes.ts,recruiterJobsApi.ts,useRecruiterJobs.ts,JobForm.tsx,RecruiterJobsPage.tsx,RecruiterJobCreatePage.tsx,RecruiterJobDetailPage.tsx}`: tách API, custom hooks TanStack Query (query keys `['recruiter', 'jobs', ...]`, cập nhật detail cache + invalidate list khi mutate) và UI React Bootstrap.
+  - `frontend/src/app/{App.tsx,App.css}`: thêm `RequireRole` dùng `<Outlet />`, điều hướng Recruiter vào `/recruiter/jobs`, bổ sung `/recruiter/jobs/new`, `/recruiter/jobs/:jobId` và thanh điều hướng `My jobs` + email tài khoản.
+- Quyết định nghiệp vụ & UX:
+  - Phân trang danh sách tin của Recruiter lưu ở URL search params (`?page=`).
+  - Form tạo/sửa nháp (RHF + Zod) chuyển trường tùy chọn rỗng sang `null` để `PATCH` có thể xóa giá trị cũ; kiểm tra `salaryMin <= salaryMax` bằng `BigInt` (hỗ trợ tối đa 15 chữ số nguyên VND/tháng) và chuyển đổi qua lại giữa `datetime-local` và ISO 8601 UTC.
+  - Khi nháp đang có thay đổi chưa lưu (`isDirty`), nút `Publish job` bị khóa để tránh đăng nhầm phiên bản cũ trên server; khi backend trả `409 JOB_NOT_READY`, hiển thị danh sách trường còn thiếu và gắn lỗi trực tiếp lên form.
+  - Hành động `Close` yêu cầu xác nhận qua modal vì không thể mở lại tin trong v0.1; tin `PUBLISHED`/`CLOSED` hiển thị dạng chỉ đọc (có nhãn `Expired` nếu tin `PUBLISHED` quá hạn).
+- Kiểm chứng thực tế:
+  - `npm.cmd run lint` và `npm.cmd run build` (`tsc -b && vite build`) trong `frontend/` pass (exit 0, Node.js 22.13.0). (Vite có cảnh báo chunk > 500 kB do chưa code-split, chấp nhận trong v0.1.)
+  - Browser UI smoke test với backend JAR (JDK 25) trên MySQL 8.0 tạm + Vite dev server (`http://localhost:5173`): **11/11 kịch bản pass, 0 console error** — đăng nhập Recruiter (trạng thái rỗng), validate thiếu tiêu đề và `salaryMin > salaryMax`, tạo nháp, đăng nháp thiếu trường (`409 JOB_NOT_READY`), sửa nháp + xóa `salaryMax` bằng `PATCH` + kiểm tra nút Publish bị khóa khi dirty + reload xác nhận dữ liệu giữ nguyên, publish chuyển sang chỉ đọc, danh sách hiển thị tin và đóng tin qua modal xác nhận, truy cập `/recruiter/jobs/999` (`404`), và Candidate bị chặn truy cập `/recruiter/jobs` lẫn `/recruiter/jobs/new`.
+  - Đã dừng backend/Vite tạm và xóa container + volume `talenthub-jobs-smoke-mysql`.
+- Hạn chế / lưu ý:
+  - Chưa chạy test tự động tình huống phân trang > 1 trang (>10 tin) trên trình duyệt; mới kiểm tra logic đồng bộ `?page=` và trạng thái rỗng ở trang lớn hơn tổng số trang.
+  - Chưa code-split bundle frontend (chỉ mới 1 chunk ~540 kB, không ảnh hưởng chức năng v0.1).
+- Ôn tập: tránh phụ thuộc vòng giữa `shared/api/client.ts` và `modules/auth/session.ts` bằng hàm cấu hình `configureApiAuth`, chống lỗi xóa nhầm phiên ở response interceptor `401` (với `/auth/login` và request cũ), quản lý query keys + `setQueryData`/`invalidateQueries` trong TanStack Query, và đồng bộ `datetime-local` với `Instant` UTC.
+
 ### 2026-12-18 - Frontend nền và Authentication (review & hoàn thiện)
 
 - Triển khai ban đầu bởi Codex trên nhánh `feature/frontend-authentication` (từ `5bd3287`), sau đó review độc lập, smoke test end-to-end và hoàn thiện các lỗi xác minh được.
