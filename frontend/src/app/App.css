@@ -177,3 +177,34 @@
   margin-bottom: 0;
   color: #1e293b;
 }
+
+.filter-panel {
+  padding: 1rem 1.25rem;
+  border: 1px solid #e2e8f0;
+  border-radius: .75rem;
+  background: #f8fafc;
+}
+
+.job-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.job-list-item {
+  padding: 1.15rem 1.25rem;
+  border: 1px solid #dce4ef;
+  border-radius: .75rem;
+  background: #fff;
+}
+
+.job-list-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.apply-callout {
+  padding: 1rem 1.25rem;
+  border: 1px solid #dce4ef;
+  border-radius: .75rem;
+  background: #f8fafc;
+}
