@@ -2,27 +2,30 @@
 
 ## Trạng thái hiện tại (2026-12-18)
 
-Backend v0.1 (4 module + migration V1–V4) và các màn hình v0.1 đã vào `dev`. PR #17 hoàn tất giao diện quản lý đơn của Recruiter tại `5051b49`. Nhánh `test/v0.1-acceptance` dùng commit này để kiểm thử theo [PROJECT_SCOPE.md](PROJECT_SCOPE.md).
+TalentHub v0.1 đã hoàn tất phạm vi cốt lõi và có trên `main` tại `49af7c0` sau [PR #19](https://github.com/dinhlam728/TalentHub/pull/19). Bản này gồm bốn module backend, migration V1–V4 và các màn hình cho Guest, Candidate và Recruiter theo [PROJECT_SCOPE.md](PROJECT_SCOPE.md).
 
-Kiểm thử tích hợp trên `5051b49` đạt 45/45 test backend và 7/7 nhóm kiểm thử trên Chrome kết hợp đối chiếu API. Frontend lint, build và kiểm tra dữ liệu trực tiếp trên MySQL đều đạt. Chưa merge vào `main`.
+Hai check [Backend tests](https://github.com/dinhlam728/TalentHub/actions/runs/50285557635/job/155102463831) và [Frontend lint and build](https://github.com/dinhlam728/TalentHub/actions/runs/50285557635/job/155102463509) đều đạt trên PR #19. Nghiệm thu trước merge trên `5051b49` đạt 45/45 test backend và 7/7 nhóm kiểm thử Chrome kết hợp đối chiếu API và MySQL. Từ commit nghiệm thu đến `49af7c0`, Git chỉ ghi nhận thay đổi trong `docs/PROGRESS.md`.
 
 | Hạng mục | Trạng thái |
 |---|---|
 | Backend | Maven 3.10.2, JDK 25.0.1 và Spring Boot 4.2.0 chạy được. Shell mặc định vẫn trỏ JDK 21 nên phiên kiểm tra đặt `JAVA_HOME` và `PATH` riêng. |
-| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Đã vào `dev`: nền SPA (`QueryClientProvider`, `BrowserRouter`, Axios `/api/v1` + interceptor, Vite proxy `/api`), Authentication, Recruiter Jobs và Public Jobs. Lint và build pass với Node.js 22.13.0. |
+| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Các màn hình v0.1 đã vào `main`. Lint và build chạy với Node.js 22.13.0. |
 | MySQL và môi trường | MySQL 8.0.45, mặc định `localhost:3306/talenthub`. Spring đọc `backend/.env` khi chạy trong `backend/`. Kết nối bằng JDBC và `SELECT 1` thành công. |
-| Git và ignore | Nhánh kiểm thử tách từ `origin/dev` ở `5051b49` sau PR #17. `main` local ở `4bd4fc8` (PR #10). `backend/.env` được ignore. |
+| Git và ignore | Commit merge v0.1 trên `main` là `49af7c0`. Commit này có cùng nội dung với `dev` tại `56a2c8c` sau PR #18. `backend/.env` được ignore. |
 | Theo dõi mã nguồn | `backend/` và `frontend/` đều có trên GitHub, gồm Maven Wrapper, npm lockfile và `backend/.env.example`. Các thư mục build và `node_modules/` được ignore. |
 | Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md), [API contract](API_CONTRACT.md) và 4 tài liệu schema vật lý trong `docs/`. |
 | ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md), [candidate profile](CANDIDATE_PROFILE_SCHEMA.md), [application management](APPLICATION_MANAGEMENT_SCHEMA.md) đã duyệt và kiểm chứng migration V1–V4 trên MySQL tạm. |
 | Authentication | Backend và Frontend hoàn tất (đã vào `dev` và `main`). `GET /me` dùng chung Axios interceptor cho `Bearer` và tự xóa phiên khi `401`. |
-| Job Management | Backend và Frontend (Recruiter Jobs PR #11 + Public Jobs PR #12) đều đã hoàn tất và vào `dev` (`c1a21b7`). |
-| Candidate Profile | Backend hoàn tất (đã vào `main`, PR #5 `d72e69e`). Frontend `/candidate/profile` đã vào `dev` qua PR #13. Lint, build, cả hai check CI và kiểm thử trình duyệt đã pass. |
-| Application Management | Backend luồng đơn đã vào `main`. Trên `dev`, Candidate có form nộp và My Applications. Recruiter có danh sách, bộ lọc, chi tiết, snapshot, lịch sử và chuyển trạng thái. |
+| Job Management | Backend và frontend đã vào `main`. Recruiter tạo, sửa, đăng và đóng tin. Guest tìm kiếm, lọc, phân trang và xem tin công khai. |
+| Candidate Profile | Backend và frontend đã vào `main`. Candidate quản lý hồ sơ, link CV và kỹ năng tại `/candidate/profile`. |
+| Application Management | Backend và frontend đã vào `main`. Candidate nộp, theo dõi và rút đơn. Recruiter lọc, đọc snapshot và lịch sử, rồi chuyển trạng thái theo quyền sở hữu. |
 
 ## Việc tiếp theo
 
-Review kết quả kiểm thử v0.1 và thay đổi tài liệu. Chờ developer quyết định thời điểm mở PR từ `dev` vào `main`.
+Mốc v0.1 đã chốt. Khi bắt đầu phiên bản tiếp theo, xác định phạm vi mới dựa trên [PROJECT_SCOPE.md](PROJECT_SCOPE.md).
+
+- [ ] Tối ưu JavaScript tải ở lần mở đầu tiên. Bundle v0.1 là 590,60 kB sau minify và 181,81 kB khi gzip. Vite cảnh báo trên ngưỡng 500 kB trước gzip. Đo thời gian tải trên cấu hình di động, thử tải theo route cho khu vực Recruiter rồi so sánh kết quả trước và sau. Chưa đo ảnh hưởng thực tế trên mạng di động.
+- [ ] Ghi chú nội bộ của Recruiter là mục tùy chọn còn hoãn.
 
 ## Quyết định và ràng buộc
 
@@ -32,6 +35,13 @@ Review kết quả kiểm thử v0.1 và thay đổi tài liệu. Chờ develope
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-18 - Chốt TalentHub v0.1 trên main
+
+- GitHub xác nhận PR #19 đã merge tại `49af7c0`. Đồng bộ `main` local đến đúng commit bằng fast-forward. Đối chiếu toàn bộ nội dung của `origin/main` và `origin/dev` tại `56a2c8c` cho kết quả giống nhau. So với `5051b49` đã nghiệm thu, chỉ `docs/PROGRESS.md` thay đổi.
+- Chạy lại `./mvnw.cmd -o -B -ntp clean verify` trên `main` với JDK 25.0.1 và MySQL 8.0.45 tạm. Flyway áp dụng V1–V4, 45/45 test pass, 0 lỗi và 0 bỏ qua. Đã dọn container tạm.
+- Chạy lại `npm.cmd run lint` và `npm.cmd run build` trên `main` với Node.js 22.13.0. Cả hai đạt. Bundle JS sau minify là 590,60 kB. Kết quả Chrome và kiểm tra SQL toàn luồng được ghi ở mục nghiệm thu bên dưới. Phạm vi kiểm thử trình duyệt dùng Chrome headless với dữ liệu mẫu.
+- Cập nhật `docs/PROGRESS.md` để ghi mốc v0.1 và lưu việc tối ưu bundle cho phiên sau. `git diff --check` đạt. Ôn tập cách đối chiếu nội dung commit sau merge với commit đã qua CI và cách tách kết quả nghiệm thu khỏi kiểm tra sau merge.
+
 ### 2026-12-18 - Kiểm thử toàn luồng v0.1 trên dev
 
 - Xác nhận PR #17 đã vào `origin/dev` tại `5051b49`. Tạo nhánh local `test/v0.1-acceptance` tại đúng commit này. Chỉ cập nhật `docs/PROGRESS.md`.
