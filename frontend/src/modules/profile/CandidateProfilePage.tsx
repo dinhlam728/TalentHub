@@ -6,25 +6,12 @@ import type { Control } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { getApiError } from '../../shared/api/client'
+import { optionalWebUrl } from '../../shared/validation/webUrl'
 import type { CandidateProfile, ProfilePayload } from './candidateProfileApi'
 import { SKILLS_PAGE_SIZE, useCandidateProfile, useProfileSkills, useSaveCandidateProfile } from './useCandidateProfile'
 
 function textField(max: number) {
   return z.string().trim().max(max, `Use at most ${max.toLocaleString('en-US')} characters.`)
-}
-
-function optionalWebUrl(httpsOnly: boolean) {
-  return textField(2048).refine((value) => {
-    if (!value) return true
-    if (!/^https?:\/\//i.test(value)) return false
-    try {
-      const url = new URL(value)
-      return (url.protocol === 'https:' || (!httpsOnly && url.protocol === 'http:'))
-        && !url.username && !url.password
-    } catch {
-      return false
-    }
-  }, httpsOnly ? 'Enter a valid HTTPS link.' : 'Enter a valid HTTP or HTTPS link.')
 }
 
 const profileSchema = z.object({

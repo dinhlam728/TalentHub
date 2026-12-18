@@ -1,5 +1,6 @@
 import { Alert, Badge, Button, Col, Row, Spinner } from 'react-bootstrap'
 import { Link, useParams } from 'react-router-dom'
+import { JobApplicationForm } from '../applications/JobApplicationForm'
 import type { Account } from '../auth/authApi'
 import { getApiError } from '../../shared/api/client'
 import {
@@ -137,12 +138,7 @@ export function PublicJobDetailPage({ account }: { account: Account | undefined 
             </div>
           </div>
         ) : account.role === 'CANDIDATE' ? (
-          <div>
-            <strong>Candidate application</strong>
-            <p className="text-muted small mb-0">
-              Online application submission will be available here once Candidate Profile and Applications screens are connected.
-            </p>
-          </div>
+          <JobApplicationForm key={jobId} jobId={jobId} />
         ) : (
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
