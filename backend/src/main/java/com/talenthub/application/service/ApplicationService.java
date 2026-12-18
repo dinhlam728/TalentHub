@@ -7,6 +7,7 @@ import com.talenthub.application.persistence.JobApplication;
 import com.talenthub.application.persistence.JobApplicationRepository;
 import com.talenthub.application.persistence.JobApplication.Status;
 import com.talenthub.application.persistence.ProfileSnapshot;
+import com.talenthub.application.persistence.RecruiterApplicationListItem;
 import com.talenthub.common.exception.ApiException;
 import com.talenthub.common.exception.ErrorCode;
 import com.talenthub.common.validation.WebUrls;
@@ -49,7 +50,7 @@ public class ApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ApplicationListItem> listForRecruiter(long recruiterId, Long jobId, Status status, Pageable pageable) {
+    public Page<RecruiterApplicationListItem> listForRecruiter(long recruiterId, Long jobId, Status status, Pageable pageable) {
         return applications.findForRecruiter(recruiterId, jobId, status, pageable);
     }
 

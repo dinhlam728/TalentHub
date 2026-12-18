@@ -1,46 +1,98 @@
 import { Alert, Button, Container, Spinner } from 'react-bootstrap'
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { CandidateApplicationDetailPage } from '../modules/applications/CandidateApplicationDetailPage'
+import { CandidateApplicationsPage } from '../modules/applications/CandidateApplicationsPage'
+import { RecruiterApplicationDetailPage } from '../modules/applications/RecruiterApplicationDetailPage'
+import { RecruiterApplicationsPage } from '../modules/applications/RecruiterApplicationsPage'
 import { AuthForm } from '../modules/auth/AuthForm'
 import type { Account, Role } from '../modules/auth/authApi'
 import { useCurrentAccount } from '../modules/auth/useCurrentAccount'
+import { PublicJobDetailPage } from '../modules/jobs/PublicJobDetailPage'
+import { PublicJobsPage } from '../modules/jobs/PublicJobsPage'
+import { RecruiterJobCreatePage } from '../modules/jobs/RecruiterJobCreatePage'
+import { RecruiterJobDetailPage } from '../modules/jobs/RecruiterJobDetailPage'
+import { RecruiterJobsPage } from '../modules/jobs/RecruiterJobsPage'
+import { CandidateProfilePage } from '../modules/profile/CandidateProfilePage'
 import './App.css'
 
 const homePath: Record<Role, string> = {
   CANDIDATE: '/candidate',
-  RECRUITER: '/recruiter',
+  RECRUITER: '/recruiter/jobs',
 }
 
-function RoleHome({ account }: { account: Account }) {
-  const title = account.role === 'CANDIDATE' ? 'Candidate home' : 'Recruiter home'
-
+function CandidateHome({ account }: { account: Account }) {
   return (
     <section className="workspace-card" aria-labelledby="workspace-heading">
-      <h1 id="workspace-heading">{title}</h1>
-      <p>Signed in as <strong>{account.email}</strong></p>
+      <h1 id="workspace-heading">Candidate home</h1>
+      <p className="mb-3">Signed in as <strong>{account.email}</strong></p>
+      <div className="d-flex flex-wrap gap-2">
+        <Link className="btn btn-primary" to="/candidate/profile">My profile</Link>
+        <Link className="btn btn-outline-primary" to="/candidate/applications">My applications</Link>
+        <Link className="btn btn-outline-primary" to="/jobs">Browse open jobs</Link>
+      </div>
     </section>
   )
 }
 
-function ProtectedHome({ account, role }: { account: Account | undefined; role: Role }) {
+function RequireRole({ account, role }: { account: Account | undefined; role: Role }) {
   if (!account) return <Navigate to="/login" replace />
   if (account.role !== role) return <Navigate to={homePath[account.role]} replace />
-  return <RoleHome account={account} />
+  return <Outlet />
 }
 
 function App() {
   const { accessToken, account, sessionRejected, signOut } = useCurrentAccount()
   const currentAccount = accessToken ? account.data : undefined
-  const defaultPath = currentAccount ? homePath[currentAccount.role] : '/login'
+  const authRedirectPath = currentAccount ? homePath[currentAccount.role] : '/jobs'
 
   return (
     <div className="app-shell">
       <header className="app-header">
-        <Container className="app-header-content">
-          <Link className="brand" to="/" aria-label="TalentHub home">
-            <span className="brand-mark" aria-hidden="true">TH</span>
-            <span>TalentHub</span>
-          </Link>
-          {accessToken && <Button variant="outline-primary" onClick={signOut}>Sign out</Button>}
+        <Container className="app-header-content flex-wrap py-2">
+          <div className="d-flex flex-wrap align-items-center gap-2 gap-md-4">
+            <Link className="brand" to="/jobs" aria-label="TalentHub home">
+              <span className="brand-mark" aria-hidden="true">TH</span>
+              <span>TalentHub</span>
+            </Link>
+            <nav aria-label="Primary navigation" className="app-nav flex-wrap">
+              <NavLink to="/jobs" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
+                Jobs
+              </NavLink>
+              {currentAccount?.role === 'RECRUITER' && (
+                <>
+                  <NavLink to="/recruiter/jobs" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
+                    My jobs
+                  </NavLink>
+                  <NavLink to="/recruiter/applications" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
+                    Applications
+                  </NavLink>
+                </>
+              )}
+              {currentAccount?.role === 'CANDIDATE' && (
+                <>
+                  <NavLink to="/candidate/profile" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
+                    My profile
+                  </NavLink>
+                  <NavLink to="/candidate/applications" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
+                    My applications
+                  </NavLink>
+                </>
+              )}
+            </nav>
+          </div>
+          {accessToken ? (
+            <div className="d-flex align-items-center gap-3">
+              {currentAccount && (
+                <span className="account-email d-none d-sm-inline">{currentAccount.email}</span>
+              )}
+              <Button variant="outline-primary" size="sm" onClick={signOut}>Sign out</Button>
+            </div>
+          ) : (
+            <div className="d-flex align-items-center gap-2">
+              <Link className="btn btn-outline-primary btn-sm" to="/login">Sign in</Link>
+              <Link className="btn btn-primary btn-sm" to="/register">Register</Link>
+            </div>
+          )}
         </Container>
       </header>
 
@@ -58,19 +110,36 @@ function App() {
           </Alert>
         ) : (
           <Routes>
-            <Route path="/" element={<Navigate to={defaultPath} replace />} />
+            <Route path="/" element={<Navigate to="/jobs" replace />} />
+            <Route path="/jobs" element={<PublicJobsPage />} />
+            <Route path="/jobs/:jobId" element={<PublicJobDetailPage account={currentAccount} />} />
             <Route path="/login" element={currentAccount
-              ? <Navigate to={defaultPath} replace />
+              ? <Navigate to={authRedirectPath} replace />
               : <AuthForm key="login" mode="login" />} />
             <Route path="/register" element={currentAccount
-              ? <Navigate to={defaultPath} replace />
+              ? <Navigate to={authRedirectPath} replace />
               : <AuthForm key="register" mode="register" />} />
-            <Route path="/candidate" element={<ProtectedHome account={currentAccount} role="CANDIDATE" />} />
-            <Route path="/recruiter" element={<ProtectedHome account={currentAccount} role="RECRUITER" />} />
+
+            <Route element={<RequireRole account={currentAccount} role="CANDIDATE" />}>
+              <Route path="/candidate" element={currentAccount ? <CandidateHome account={currentAccount} /> : null} />
+              <Route path="/candidate/profile" element={<CandidateProfilePage />} />
+              <Route path="/candidate/applications" element={<CandidateApplicationsPage />} />
+              <Route path="/candidate/applications/:applicationId" element={<CandidateApplicationDetailPage />} />
+            </Route>
+
+            <Route element={<RequireRole account={currentAccount} role="RECRUITER" />}>
+              <Route path="/recruiter" element={<Navigate to="/recruiter/jobs" replace />} />
+              <Route path="/recruiter/jobs" element={<RecruiterJobsPage />} />
+              <Route path="/recruiter/jobs/new" element={<RecruiterJobCreatePage />} />
+              <Route path="/recruiter/jobs/:jobId" element={<RecruiterJobDetailPage />} />
+              <Route path="/recruiter/applications" element={<RecruiterApplicationsPage />} />
+              <Route path="/recruiter/applications/:applicationId" element={<RecruiterApplicationDetailPage />} />
+            </Route>
+
             <Route path="*" element={
               <section className="workspace-card">
                 <h1>Page not found</h1>
-                <Link to={defaultPath}>Back to home</Link>
+                <Link to="/jobs">Back to open jobs</Link>
               </section>
             } />
           </Routes>
