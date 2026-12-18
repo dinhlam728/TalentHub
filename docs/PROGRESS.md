@@ -2,26 +2,27 @@
 
 ## Trạng thái hiện tại (2026-12-18)
 
-Backend v0.1 (4 module + migration V1–V4), frontend Authentication, Recruiter Job Management, Public Jobs, Candidate Profile và form nộp đơn đã vào `dev`. My Applications đã merge qua PR #16 tại `8f2a500`. Giao diện quản lý đơn của Recruiter đang ở nhánh local `feature/frontend-recruiter-applications`.
+Backend v0.1 (4 module + migration V1–V4) và các màn hình v0.1 đã vào `dev`. PR #17 hoàn tất giao diện quản lý đơn của Recruiter tại `5051b49`. Nhánh `test/v0.1-acceptance` dùng commit này để kiểm thử theo [PROJECT_SCOPE.md](PROJECT_SCOPE.md).
+
+Kiểm thử tích hợp trên `5051b49` đạt 45/45 test backend và 7/7 nhóm kiểm thử trên Chrome kết hợp đối chiếu API. Frontend lint, build và kiểm tra dữ liệu trực tiếp trên MySQL đều đạt. Chưa merge vào `main`.
 
 | Hạng mục | Trạng thái |
 |---|---|
 | Backend | Maven 3.10.2, JDK 25.0.1 và Spring Boot 4.2.0 chạy được. Shell mặc định vẫn trỏ JDK 21 nên phiên kiểm tra đặt `JAVA_HOME` và `PATH` riêng. |
 | Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Đã vào `dev`: nền SPA (`QueryClientProvider`, `BrowserRouter`, Axios `/api/v1` + interceptor, Vite proxy `/api`), Authentication, Recruiter Jobs và Public Jobs. Lint và build pass với Node.js 22.13.0. |
 | MySQL và môi trường | MySQL 8.0.45, mặc định `localhost:3306/talenthub`. Spring đọc `backend/.env` khi chạy trong `backend/`. Kết nối bằng JDBC và `SELECT 1` thành công. |
-| Git và ignore | Nhánh hiện tại tách từ `origin/dev` ở `8f2a500` sau PR #16. `main` local ở `4bd4fc8` (PR #10). `backend/.env` được ignore. |
+| Git và ignore | Nhánh kiểm thử tách từ `origin/dev` ở `5051b49` sau PR #17. `main` local ở `4bd4fc8` (PR #10). `backend/.env` được ignore. |
 | Theo dõi mã nguồn | `backend/` và `frontend/` đều có trên GitHub, gồm Maven Wrapper, npm lockfile và `backend/.env.example`. Các thư mục build và `node_modules/` được ignore. |
 | Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md), [API contract](API_CONTRACT.md) và 4 tài liệu schema vật lý trong `docs/`. |
 | ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md), [candidate profile](CANDIDATE_PROFILE_SCHEMA.md), [application management](APPLICATION_MANAGEMENT_SCHEMA.md) đã duyệt và kiểm chứng migration V1–V4 trên MySQL tạm. |
 | Authentication | Backend và Frontend hoàn tất (đã vào `dev` và `main`). `GET /me` dùng chung Axios interceptor cho `Bearer` và tự xóa phiên khi `401`. |
 | Job Management | Backend và Frontend (Recruiter Jobs PR #11 + Public Jobs PR #12) đều đã hoàn tất và vào `dev` (`c1a21b7`). |
 | Candidate Profile | Backend hoàn tất (đã vào `main`, PR #5 `d72e69e`). Frontend `/candidate/profile` đã vào `dev` qua PR #13. Lint, build, cả hai check CI và kiểm thử trình duyệt đã pass. |
-| Application Management | Backend luồng đơn đã vào `main`. Trên `dev`, cả hai danh sách có `jobTitle`, riêng Recruiter có `candidateName` từ snapshot. Form nộp đơn và My Applications của Candidate đã vào `dev`. Frontend Recruiter đã có danh sách, chi tiết và chuyển trạng thái ở nhánh local. |
+| Application Management | Backend luồng đơn đã vào `main`. Trên `dev`, Candidate có form nộp và My Applications. Recruiter có danh sách, bộ lọc, chi tiết, snapshot, lịch sử và chuyển trạng thái. |
 
 ## Việc tiếp theo
 
-1. Review giao diện quản lý đơn của Recruiter.
-2. Kiểm thử toàn luồng theo [PROJECT_SCOPE.md](PROJECT_SCOPE.md), đồng bộ `dev → main` và tổng kết v0.1.
+Review kết quả kiểm thử v0.1 và thay đổi tài liệu. Chờ developer quyết định thời điểm mở PR từ `dev` vào `main`.
 
 ## Quyết định và ràng buộc
 
@@ -31,6 +32,16 @@ Backend v0.1 (4 module + migration V1–V4), frontend Authentication, Recruiter 
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-18 - Kiểm thử toàn luồng v0.1 trên dev
+
+- Xác nhận PR #17 đã vào `origin/dev` tại `5051b49`. Tạo nhánh local `test/v0.1-acceptance` tại đúng commit này. Chỉ cập nhật `docs/PROGRESS.md`.
+- Backend chạy `./mvnw.cmd -o -B -ntp clean verify` với JDK 25.0.1 và MySQL 8.0.45 mới. 45 test pass, 0 lỗi, 0 bỏ qua. Bao phủ JWT, các quy tắc nghiệp vụ, nộp trùng đồng thời, đóng tin đồng thời với nộp đơn, rút và từ chối đồng thời, rollback khi ghi lịch sử thất bại.
+- Frontend chạy `npm.cmd ci --offline --no-audit --no-fund`, `npm.cmd run lint` và `npm.cmd run build` với Node.js 22.13.0. Cả ba đạt. Vite vẫn cảnh báo bundle JS 590,60 kB sau minify. Backend test còn cảnh báo tương thích tương lai từ Lombok và Mockito.
+- Chrome headless chạy qua Vite preview, backend JAR vừa build và một MySQL tạm khác. 7/7 nhóm kiểm thử đạt, gồm tạo/sửa/đăng/đóng tin, tìm kiếm/lọc/sắp xếp/phân trang công khai, đăng ký/đăng nhập/đăng xuất, hoàn thiện hồ sơ và kỹ năng, nộp CV HTTPS, theo dõi/rút đơn, xử lý đến Hired hoặc Rejected, và kiểm tra quyền với hai Candidate và hai Recruiter. Kiểm tra nộp lại cùng đợt sau rút hoặc từ chối bị chặn, cùng ứng viên có thể nộp vào đợt mới. Không có ngoại lệ JavaScript chưa xử lý.
+- SQL trên dữ liệu kiểm thử xác nhận Flyway V1–V4, 4 đơn và 9 sự kiện, 0 cặp ứng viên–tin trùng, 0 sai lệch trong các đối chiếu trạng thái và người thực hiện. Snapshot giữ đúng tên và CV lúc nộp sau khi sửa hồ sơ. Hibernate ghi nhận truy vấn danh sách lấy tiêu đề qua JOIN có giới hạn trang. Kiểm tra cache qua danh sách có lọc tải lại sau khi chuyển trạng thái và không giữ dữ liệu tài khoản cũ khi đổi phiên.
+- Đã dọn hai môi trường MySQL tạm và các tiến trình thử. `git diff --check` đạt. Phạm vi kiểm thử trình duyệt là Chrome headless với dữ liệu mẫu. Ghi chú nội bộ là mục tùy chọn chưa triển khai.
+- Ôn tập cách đối chiếu API với dữ liệu SQL, kiểm thử tiến trình tuyển dụng từ giao diện đến audit và kiểm tra cache khi đổi phiên.
+
 ### 2026-12-18 - Quản lý đơn của Recruiter
 
 - Tách nhánh local `feature/frontend-recruiter-applications` từ `origin/dev` tại `8f2a500`. Thêm hai route Recruiter trong `frontend/src/app/App.tsx` và liên kết View applications trong `modules/jobs/RecruiterJobDetailPage.tsx`. Trong `frontend/src/modules/applications/`, thêm hai trang Recruiter, API và hooks riêng, dùng lại `ApplicationSnapshot.tsx` và tách `ApplicationHistory.tsx`, `ApplicationPagination.tsx` để hai vai trò cùng dùng.
