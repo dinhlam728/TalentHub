@@ -2,27 +2,27 @@
 
 ## Trạng thái hiện tại (2026-12-18)
 
-Backend v0.1 (4 module + migration V1–V4) và frontend Authentication, Recruiter Job Management, Public Jobs đã vào `dev` (`c1a21b7`, PR #12). Frontend Candidate Profile đã được triển khai và kiểm thử trên nhánh local `feature/frontend-candidate-profile` tạo từ `dev`. `main` đang ở `4bd4fc8` (đến mốc Frontend Authentication).
+Backend v0.1 (4 module + migration V1–V4) và frontend Authentication, Recruiter Job Management, Public Jobs, Candidate Profile đã vào `dev` (`b975eb9`, PR #13). Thay đổi nhãn hiển thị danh sách đơn đã được kiểm thử trên nhánh local `feature/application-list-labels`. `main` đang ở `4bd4fc8` (đến mốc Frontend Authentication).
 
 | Hạng mục | Trạng thái |
 |---|---|
 | Backend | Maven 3.10.2, JDK 25.0.1 và Spring Boot 4.2.0 chạy được. Shell mặc định vẫn trỏ JDK 21 nên phiên kiểm tra đặt `JAVA_HOME` và `PATH` riêng. |
 | Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Đã vào `dev`: nền SPA (`QueryClientProvider`, `BrowserRouter`, Axios `/api/v1` + interceptor, Vite proxy `/api`), Authentication, Recruiter Jobs và Public Jobs. Lint và build pass với Node.js 22.13.0. |
 | MySQL và môi trường | MySQL 8.0.45, mặc định `localhost:3306/talenthub`. Spring đọc `backend/.env` khi chạy trong `backend/`. Kết nối bằng JDBC và `SELECT 1` thành công. |
-| Git và ignore | `dev` local khớp `origin/dev` (`c1a21b7`, PR #12). `main` local khớp `origin/main` (`4bd4fc8`, PR #10). `backend/.env` được ignore. |
+| Git và ignore | `origin/dev` ở `b975eb9` sau PR #13 và là base của nhánh hiện tại. `main` local khớp `origin/main` (`4bd4fc8`, PR #10). `backend/.env` được ignore. |
 | Theo dõi mã nguồn | `backend/` và `frontend/` đều có trên GitHub, gồm Maven Wrapper, npm lockfile và `backend/.env.example`. Các thư mục build và `node_modules/` được ignore. |
 | Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md), [API contract](API_CONTRACT.md) và 4 tài liệu schema vật lý trong `docs/`. |
 | ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md), [candidate profile](CANDIDATE_PROFILE_SCHEMA.md), [application management](APPLICATION_MANAGEMENT_SCHEMA.md) đã duyệt và kiểm chứng migration V1–V4 trên MySQL tạm. |
 | Authentication | Backend và Frontend hoàn tất (đã vào `dev` và `main`). `GET /me` dùng chung Axios interceptor cho `Bearer` và tự xóa phiên khi `401`. |
 | Job Management | Backend và Frontend (Recruiter Jobs PR #11 + Public Jobs PR #12) đều đã hoàn tất và vào `dev` (`c1a21b7`). |
-| Candidate Profile | Backend hoàn tất (đã vào `main`, PR #5 `d72e69e`). Frontend có `/candidate/profile` để xem, tạo, cập nhật hồ sơ và chọn kỹ năng trên nhánh local `feature/frontend-candidate-profile`. Lint, build và kiểm thử trình duyệt đã pass. |
-| Application Management | Backend hoàn tất (đã vào `main`, PR #6 `5bd3287` và PR #7 `d6a5791`, 21 test). Frontend chưa triển khai. |
+| Candidate Profile | Backend hoàn tất (đã vào `main`, PR #5 `d72e69e`). Frontend `/candidate/profile` đã vào `dev` qua PR #13. Lint, build, cả hai check CI và kiểm thử trình duyệt đã pass. |
+| Application Management | Backend luồng đơn đã vào `main`. Hai API danh sách đã có `jobTitle`, danh sách Recruiter có thêm `candidateName` từ snapshot trên nhánh local `feature/application-list-labels`. Frontend chưa triển khai. |
 
 ## Việc tiếp theo
 
-Review Frontend Candidate Profile trên `feature/frontend-candidate-profile` trước khi đưa vào `dev`. Các hạng mục tiếp theo để hoàn tất MVP v0.1 gồm:
+Review thay đổi API danh sách đơn trên `feature/application-list-labels` trước khi đưa vào `dev`. Các hạng mục tiếp theo để hoàn tất MVP v0.1 gồm:
 
-1. **Frontend Application Workflow** (có thể tách Candidate và Recruiter thành 2 PR gọn): form nộp đơn ngay trên `/jobs/:jobId` (bắt buộc `cvUrl` HTTPS, xử lý `409 PROFILE_INCOMPLETE` / `ALREADY_APPLIED`), danh sách/chi tiết/snapshot/lịch sử/rút đơn phía Candidate, và danh sách lọc `jobId` + `status` / chi tiết / chuyển trạng thái phía Recruiter. *Lưu ý trước khi làm:* chốt với developer xem có bổ sung `jobTitle`/`candidateName` vào API danh sách đơn hay giữ nguyên contract chỉ trả `jobId`.
+1. **Frontend Application Workflow** (có thể tách Candidate và Recruiter thành 2 PR gọn): form nộp đơn ngay trên `/jobs/:jobId` (bắt buộc `cvUrl` HTTPS, xử lý `409 PROFILE_INCOMPLETE` / `ALREADY_APPLIED`), danh sách/chi tiết/snapshot/lịch sử/rút đơn phía Candidate, và danh sách lọc `jobId` + `status` / chi tiết / chuyển trạng thái phía Recruiter. Dùng `jobTitle` cho cả hai danh sách và `candidateName` cho danh sách Recruiter.
 2. **E2E Smoke Test toàn luồng & chốt v0.1:** kiểm chứng đủ acceptance criteria trong [PROJECT_SCOPE.md](PROJECT_SCOPE.md), đồng bộ `dev → main` và cập nhật tổng kết.
 
 ## Quyết định và ràng buộc
@@ -33,6 +33,13 @@ Review Frontend Candidate Profile trên `feature/frontend-candidate-profile` tr�
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-18 - Bổ sung dữ liệu hiển thị danh sách đơn
+
+- Tạo nhánh local `feature/application-list-labels` từ `dev` tại `b975eb9`, sau PR #13. Cập nhật `ApplicationController`, `ApplicationService`, `JobApplicationRepository`, hai projection danh sách, `ApplicationReadTests` và `docs/API_CONTRACT.md`.
+- Hai danh sách nối bảng `jobs` để lấy `jobTitle`, kể cả tin đã đóng. Chỉ truy vấn Recruiter trích `candidateName` từ `profile_snapshot.fullName` bằng `JSON_VALUE`. Phân quyền, bộ lọc và phân trang tiếp tục xử lý trong truy vấn. Thay đổi chỉ liên quan hai API danh sách và không cần migration.
+- Chạy `./mvnw.cmd -o -B -ntp verify` với JDK 25 và MySQL 8.0.45 tạm. 45 test pass, gồm 7 test API đọc đơn. Ca mới kiểm tra tên tiếng Việt có dấu ngoặc kép, tên snapshot sau khi hồ sơ đổi tên, tiêu đề tin đã đóng và Candidate không nhận `candidateName`. Đã dọn container tạm. `git diff --check` đạt.
+- Ôn tập projection theo vai trò, trích giá trị từ snapshot JSON và bổ sung trường response mà không phát sinh request theo từng hàng. Bước tiếp theo là review nhánh API trước khi tích hợp giao diện ứng tuyển.
+
 ### 2026-12-18 - Frontend Candidate Profile
 
 - Tạo nhánh local `feature/frontend-candidate-profile` từ `dev` tại `c1a21b7` và giữ các cập nhật handoff đang có trong `docs/PROGRESS.md`.

@@ -13,6 +13,11 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
 
     boolean existsByJobIdAndCandidateId(long jobId, long candidateId);
 
+    @Query("""
+            select new com.talenthub.application.persistence.ApplicationListItem(a.id, a.jobId, j.title, a.status, a.appliedAt)
+            from JobApplication a join Job j on j.id = a.jobId
+            where a.candidateId = :candidateId
+            """)
     Page<ApplicationListItem> findByCandidateId(long candidateId, Pageable pageable);
 
     Optional<JobApplication> findByIdAndCandidateId(long id, long candidateId);
@@ -21,13 +26,15 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     Optional<JobApplication> findForUpdateByIdAndCandidateId(long id, long candidateId);
 
     @Query("""
-            select new com.talenthub.application.persistence.ApplicationListItem(a.id, a.jobId, a.status, a.appliedAt)
-            from JobApplication a
-            where a.jobId in (select j.id from Job j where j.recruiterId = :recruiterId)
+            select new com.talenthub.application.persistence.RecruiterApplicationListItem(
+                a.id, a.jobId, j.title, cast(function('json_value', a.profileSnapshot, '$.fullName') as String),
+                a.status, a.appliedAt)
+            from JobApplication a join Job j on j.id = a.jobId
+            where j.recruiterId = :recruiterId
               and (:jobId is null or a.jobId = :jobId)
               and (:status is null or a.status = :status)
             """)
-    Page<ApplicationListItem> findForRecruiter(long recruiterId, Long jobId, Status status, Pageable pageable);
+    Page<RecruiterApplicationListItem> findForRecruiter(long recruiterId, Long jobId, Status status, Pageable pageable);
 
     @Query("""
             select a from JobApplication a
