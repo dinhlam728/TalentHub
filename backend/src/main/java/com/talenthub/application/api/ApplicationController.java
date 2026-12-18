@@ -4,6 +4,7 @@ import com.talenthub.application.persistence.ApplicationListItem;
 import com.talenthub.application.persistence.JobApplication;
 import com.talenthub.application.persistence.JobApplication.Status;
 import com.talenthub.application.persistence.ProfileSnapshot;
+import com.talenthub.application.persistence.RecruiterApplicationListItem;
 import com.talenthub.application.service.ApplicationService;
 import com.talenthub.application.service.ApplicationService.ApplicationDetail;
 import com.talenthub.auth.persistence.AccountRole;
@@ -59,13 +60,13 @@ class ApplicationController {
     }
 
     @GetMapping("/me/applications")
-    PageResponse<ApplicationResponse> listMine(
+    PageResponse<CandidateApplicationListResponse> listMine(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size
     ) {
         return PageResponse.from(applications.listForCandidate(actorId(jwt, AccountRole.CANDIDATE), pageRequest(page, size))
-                .map(ApplicationResponse::from));
+                .map(CandidateApplicationListResponse::from));
     }
 
     @GetMapping("/me/applications/{applicationId}")
@@ -79,7 +80,7 @@ class ApplicationController {
     }
 
     @GetMapping("/recruiter/applications")
-    PageResponse<ApplicationResponse> listForRecruiter(
+    PageResponse<RecruiterApplicationListResponse> listForRecruiter(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(required = false) @Positive Long jobId,
             @RequestParam(required = false) Status status,
@@ -88,7 +89,7 @@ class ApplicationController {
     ) {
         long recruiterId = actorId(jwt, AccountRole.RECRUITER);
         return PageResponse.from(applications.listForRecruiter(recruiterId, jobId, status, pageRequest(page, size))
-                .map(ApplicationResponse::from));
+                .map(RecruiterApplicationListResponse::from));
     }
 
     @GetMapping("/recruiter/applications/{applicationId}")
@@ -136,9 +137,20 @@ class ApplicationController {
         static ApplicationResponse from(JobApplication application) {
             return new ApplicationResponse(application.id(), application.jobId(), application.status(), application.appliedAt());
         }
+    }
 
-        static ApplicationResponse from(ApplicationListItem item) {
-            return new ApplicationResponse(item.id(), item.jobId(), item.status(), item.appliedAt().toInstant(ZoneOffset.UTC));
+    record CandidateApplicationListResponse(Long id, long jobId, String jobTitle, Status status, Instant appliedAt) {
+        static CandidateApplicationListResponse from(ApplicationListItem item) {
+            return new CandidateApplicationListResponse(item.id(), item.jobId(), item.jobTitle(), item.status(),
+                    item.appliedAt().toInstant(ZoneOffset.UTC));
+        }
+    }
+
+    record RecruiterApplicationListResponse(Long id, long jobId, String jobTitle, String candidateName,
+                                            Status status, Instant appliedAt) {
+        static RecruiterApplicationListResponse from(RecruiterApplicationListItem item) {
+            return new RecruiterApplicationListResponse(item.id(), item.jobId(), item.jobTitle(), item.candidateName(),
+                    item.status(), item.appliedAt().toInstant(ZoneOffset.UTC));
         }
     }
 

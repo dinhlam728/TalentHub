@@ -31,8 +31,8 @@ Tiền tố chung là `/api/v1`. API xác định danh tính và vai trò từ t
 ## Danh sách và chi tiết đơn
 
 - `GET /me/applications` trả các đơn của ứng viên hiện tại. `GET /recruiter/applications` trả các đơn thuộc tin của recruiter hiện tại và hỗ trợ hai bộ lọc tùy chọn `jobId` và `status`. Nếu không có đơn nào trong phạm vi sở hữu khớp bộ lọc, API trả `200` với `items: []`.
-- Mỗi mục danh sách gồm `id`, `jobId`, `status` và `appliedAt`. Danh sách sắp theo `appliedAt` giảm dần, dùng `id` giảm dần khi trùng thời điểm.
-- Hai API chi tiết trả các trường tóm tắt cùng `profileSnapshot` và `history`. Mỗi sự kiện có `id`, `actorId`, `oldStatus`, `newStatus` và `changedAt`. Lịch sử sắp theo `changedAt` rồi `id` tăng dần. Đơn ngoài quyền truy cập hoặc không tồn tại đều trả `404 APPLICATION_NOT_FOUND`. Đơn đã nộp vẫn xem được sau khi tin đóng hoặc hết hạn.
+- Mỗi mục danh sách gồm `id`, `jobId`, `jobTitle`, `status` và `appliedAt`. `jobTitle` lấy từ tin tuyển dụng, kể cả khi tin đã đóng hoặc hết hạn. Danh sách Recruiter trả thêm `candidateName` từ `profile_snapshot.fullName` tại thời điểm nộp đơn. Danh sách sắp theo `appliedAt` giảm dần, dùng `id` giảm dần khi trùng thời điểm.
+- Hai API chi tiết trả `id`, `jobId`, `status`, `appliedAt`, `profileSnapshot` và `history`. Mỗi sự kiện có `id`, `actorId`, `oldStatus`, `newStatus` và `changedAt`. Lịch sử sắp theo `changedAt` rồi `id` tăng dần. Đơn ngoài quyền truy cập hoặc không tồn tại đều trả `404 APPLICATION_NOT_FOUND`. Đơn đã nộp vẫn xem được sau khi tin đóng hoặc hết hạn.
 
 ## Rút đơn và chuyển trạng thái
 

@@ -104,6 +104,32 @@ class ApplicationReadTests {
     }
 
     @Test
+    void listsTheTitleOfAClosedJobAndOnlySharesTheSubmittedNameWithTheRecruiter() throws Exception {
+        long candidate = account("CANDIDATE");
+        long recruiter = account("RECRUITER");
+        long job = closedJob(recruiter);
+        long application = application(job, candidate, "APPLIED");
+        String jobTitle = jdbc.queryForObject("SELECT title FROM jobs WHERE id = ?", String.class, job);
+        String submittedName = "Nguyễn \"An\"";
+        jdbc.update("UPDATE applications SET profile_snapshot = JSON_SET(profile_snapshot, '$.fullName', ?) WHERE id = ?",
+                submittedName, application);
+        jdbc.update("""
+                INSERT INTO candidate_profiles (user_id,full_name,created_at,updated_at)
+                VALUES (?,'Changed profile name',UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))
+                """, candidate);
+
+        mvc.perform(get(MINE).with(actor(candidate, "CANDIDATE")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].id").value(application))
+                .andExpect(jsonPath("$.items[0].jobTitle").value(jobTitle))
+                .andExpect(jsonPath("$.items[0].candidateName").doesNotHaveJsonPath());
+        mvc.perform(get(RECRUITER).with(actor(recruiter, "RECRUITER")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].id").value(application))
+                .andExpect(jsonPath("$.items[0].jobTitle").value(jobTitle))
+                .andExpect(jsonPath("$.items[0].candidateName").value(submittedName))
+                .andExpect(jsonPath("$.items[0].profileSnapshot").doesNotHaveJsonPath());
+    }
+
+    @Test
     void ownerAndJobOwnerCanReadTheSnapshotAndOrderedHistoryAfterTheJobCloses() throws Exception {
         long candidate = account("CANDIDATE");
         long recruiter = account("RECRUITER");
