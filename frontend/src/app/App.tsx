@@ -8,6 +8,7 @@ import { PublicJobsPage } from '../modules/jobs/PublicJobsPage'
 import { RecruiterJobCreatePage } from '../modules/jobs/RecruiterJobCreatePage'
 import { RecruiterJobDetailPage } from '../modules/jobs/RecruiterJobDetailPage'
 import { RecruiterJobsPage } from '../modules/jobs/RecruiterJobsPage'
+import { CandidateProfilePage } from '../modules/profile/CandidateProfilePage'
 import './App.css'
 
 const homePath: Record<Role, string> = {
@@ -20,7 +21,10 @@ function CandidateHome({ account }: { account: Account }) {
     <section className="workspace-card" aria-labelledby="workspace-heading">
       <h1 id="workspace-heading">Candidate home</h1>
       <p className="mb-3">Signed in as <strong>{account.email}</strong></p>
-      <Link className="btn btn-primary" to="/jobs">Browse open jobs</Link>
+      <div className="d-flex flex-wrap gap-2">
+        <Link className="btn btn-primary" to="/candidate/profile">My profile</Link>
+        <Link className="btn btn-outline-primary" to="/jobs">Browse open jobs</Link>
+      </div>
     </section>
   )
 }
@@ -55,8 +59,8 @@ function App() {
                 </NavLink>
               )}
               {currentAccount?.role === 'CANDIDATE' && (
-                <NavLink to="/candidate" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
-                  My home
+                <NavLink to="/candidate/profile" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
+                  My profile
                 </NavLink>
               )}
             </nav>
@@ -103,6 +107,7 @@ function App() {
 
             <Route element={<RequireRole account={currentAccount} role="CANDIDATE" />}>
               <Route path="/candidate" element={currentAccount ? <CandidateHome account={currentAccount} /> : null} />
+              <Route path="/candidate/profile" element={<CandidateProfilePage />} />
             </Route>
 
             <Route element={<RequireRole account={currentAccount} role="RECRUITER" />}>

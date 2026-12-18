@@ -2,25 +2,28 @@
 
 ## Trạng thái hiện tại (2026-12-18)
 
-Backend v0.1 (4 module + migration V1–V4), Frontend Authentication và Recruiter Job Management (PR #11, `3bea27e`) đã vào `dev`. Nhánh làm việc hiện tại là `feature/frontend-public-jobs` (tách từ `dev`), hoàn tất Public Jobs trên frontend (chưa commit).
+Backend v0.1 (4 module + migration V1–V4) và frontend Authentication, Recruiter Job Management, Public Jobs đã vào `dev` (`c1a21b7`, PR #12). Frontend Candidate Profile đã được triển khai và kiểm thử trên nhánh local `feature/frontend-candidate-profile` tạo từ `dev`. `main` đang ở `4bd4fc8` (đến mốc Frontend Authentication).
 
 | Hạng mục | Trạng thái |
 |---|---|
 | Backend | Maven 3.10.2, JDK 25.0.1 và Spring Boot 4.2.0 chạy được. Shell mặc định vẫn trỏ JDK 21 nên phiên kiểm tra đặt `JAVA_HOME` và `PATH` riêng. |
-| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Đã có nền (`QueryClientProvider`, `BrowserRouter`, Axios `/api/v1` kèm interceptor, Vite proxy `/api`), Authentication, Recruiter Jobs và Public Jobs. Lint và build pass với Node.js 22.13.0. |
+| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Đã vào `dev`: nền SPA (`QueryClientProvider`, `BrowserRouter`, Axios `/api/v1` + interceptor, Vite proxy `/api`), Authentication, Recruiter Jobs và Public Jobs. Lint và build pass với Node.js 22.13.0. |
 | MySQL và môi trường | MySQL 8.0.45, mặc định `localhost:3306/talenthub`. Spring đọc `backend/.env` khi chạy trong `backend/`. Kết nối bằng JDBC và `SELECT 1` thành công. |
-| Git và ignore | PR #11 (`feature/frontend-recruiter-jobs`) đã vào `dev` (`3bea27e`). Nhánh hiện tại: `feature/frontend-public-jobs` (tách từ `3bea27e`, chưa commit). `backend/.env` được ignore. |
+| Git và ignore | `dev` local khớp `origin/dev` (`c1a21b7`, PR #12). `main` local khớp `origin/main` (`4bd4fc8`, PR #10). `backend/.env` được ignore. |
 | Theo dõi mã nguồn | `backend/` và `frontend/` đều có trên GitHub, gồm Maven Wrapper, npm lockfile và `backend/.env.example`. Các thư mục build và `node_modules/` được ignore. |
 | Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md), [API contract](API_CONTRACT.md) và 4 tài liệu schema vật lý trong `docs/`. |
 | ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md), [candidate profile](CANDIDATE_PROFILE_SCHEMA.md), [application management](APPLICATION_MANAGEMENT_SCHEMA.md) đã duyệt và kiểm chứng migration V1–V4 trên MySQL tạm. |
 | Authentication | Backend và Frontend hoàn tất (đã vào `dev` và `main`). `GET /me` dùng chung Axios interceptor cho `Bearer` và tự xóa phiên khi `401`. |
-| Job Management | Backend hoàn tất. Frontend Recruiter Jobs đã vào `dev` (PR #11). Frontend Public Jobs (`/jobs`, `/jobs/:jobId`, tìm kiếm/lọc/sắp xếp/phân trang trên URL) hoàn tất và đã smoke test E2E trên `feature/frontend-public-jobs`. |
-| Candidate Profile | Backend hoàn tất (đã vào `main`, PR #5 `d72e69e`). Frontend chưa triển khai. |
+| Job Management | Backend và Frontend (Recruiter Jobs PR #11 + Public Jobs PR #12) đều đã hoàn tất và vào `dev` (`c1a21b7`). |
+| Candidate Profile | Backend hoàn tất (đã vào `main`, PR #5 `d72e69e`). Frontend có `/candidate/profile` để xem, tạo, cập nhật hồ sơ và chọn kỹ năng trên nhánh local `feature/frontend-candidate-profile`. Lint, build và kiểm thử trình duyệt đã pass. |
 | Application Management | Backend hoàn tất (đã vào `main`, PR #6 `5bd3287` và PR #7 `d6a5791`, 21 test). Frontend chưa triển khai. |
 
 ## Việc tiếp theo
 
-Developer review thay đổi trên `feature/frontend-public-jobs`, commit và mở PR vào `dev`. Tiếp theo triển khai **Candidate Profile** (`/candidate/profile`: `GET/PUT /me/profile`, `GET /skills`), sau đó chốt có bổ sung `jobTitle`/`candidateName` cho API danh sách đơn hay không rồi triển khai **Application Workflow** (nộp đơn từ `/jobs/:jobId`, xem/rút đơn và xử lý đơn phía Recruiter).
+Review Frontend Candidate Profile trên `feature/frontend-candidate-profile` trước khi đưa vào `dev`. Các hạng mục tiếp theo để hoàn tất MVP v0.1 gồm:
+
+1. **Frontend Application Workflow** (có thể tách Candidate và Recruiter thành 2 PR gọn): form nộp đơn ngay trên `/jobs/:jobId` (bắt buộc `cvUrl` HTTPS, xử lý `409 PROFILE_INCOMPLETE` / `ALREADY_APPLIED`), danh sách/chi tiết/snapshot/lịch sử/rút đơn phía Candidate, và danh sách lọc `jobId` + `status` / chi tiết / chuyển trạng thái phía Recruiter. *Lưu ý trước khi làm:* chốt với developer xem có bổ sung `jobTitle`/`candidateName` vào API danh sách đơn hay giữ nguyên contract chỉ trả `jobId`.
+2. **E2E Smoke Test toàn luồng & chốt v0.1:** kiểm chứng đủ acceptance criteria trong [PROJECT_SCOPE.md](PROJECT_SCOPE.md), đồng bộ `dev → main` và cập nhật tổng kết.
 
 ## Quyết định và ràng buộc
 
@@ -30,6 +33,27 @@ Developer review thay đổi trên `feature/frontend-public-jobs`, commit và m�
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-18 - Frontend Candidate Profile
+
+- Tạo nhánh local `feature/frontend-candidate-profile` từ `dev` tại `c1a21b7` và giữ các cập nhật handoff đang có trong `docs/PROGRESS.md`.
+- Thêm `frontend/src/modules/profile/` cho API, hooks và form. Cập nhật `frontend/src/app/App.tsx` để thêm link My profile và route `/candidate/profile` trong `RequireRole` của Candidate.
+- `GET /me/profile` với `404 PROFILE_NOT_FOUND` mở form mới. `PUT /me/profile` gửi đầy đủ trường, dùng `null` cho chuỗi trống và `[]` để bỏ hết kỹ năng. Form cho phép lưu hồ sơ chưa hoàn chỉnh, đánh dấu ba trường cần để ứng tuyển và kiểm tra link CV HTTPS khi có giá trị. Danh mục `GET /skills` phân trang qua `skillPage`, lựa chọn vẫn được giữ khi đổi trang.
+- `npm.cmd run lint`, `npm.cmd run build` và `git diff --check` đều pass. Build còn cảnh báo bundle JS lớn hơn 500 kB. Kiểm thử Chrome headless qua Vite preview với backend JAR và MySQL 8.0.45 tạm, tạo 30 kỹ năng để có nhiều trang. Đã xác nhận chặn Guest và Recruiter, form mới, lỗi link CV HTTP, chọn qua nhiều trang, tạo `201`, cập nhật `200`, tải lại giữ hồ sơ và xóa hết kỹ năng hoặc link CV. Đã dừng tiến trình và dọn container tạm.
+- Ôn tập xử lý `404` nghiệp vụ, giữ lựa chọn qua phân trang và giới hạn cache theo phiên đăng nhập. Bước tiếp theo là review Candidate Profile rồi triển khai giao diện ứng tuyển theo contract.
+
+### 2026-12-18 - Chốt phiên làm việc (handoff)
+
+- Đã hoàn tất và gộp vào `dev` trong phiên:
+  - Review, sửa lỗi và smoke test `feature/frontend-authentication` (`3adcf6f`, PR #8 → `main`, PR #9/`#10` đồng bộ `dev` và `main`).
+  - Triển khai Axios interceptor và Recruiter Job Management (`5d8808a`, PR #11 → `dev` `3bea27e`).
+  - Triển khai Public Jobs (`72275ad`, PR #12 → `dev` `c1a21b7`).
+- Đã đồng bộ `dev` local lên `c1a21b7` khớp `origin/dev`. Chỉ cập nhật `docs/PROGRESS.md` (đang ở trạng thái uncommitted trên `dev` local, sẽ mang theo sang nhánh tính năng kế tiếp hoặc mở PR docs tùy developer). Không đổi `PROJECT_SCOPE.md`, `API_CONTRACT.md` hay schema.
+- Tác vụ kiểm chứng trong phiên này đã chạy đầy đủ cho từng nhánh trước khi merge; lần chốt handoff này chỉ sửa tài liệu nên không chạy lại build/test.
+- Điểm mở cần nhớ cho phiên sau:
+  - Quyết định bổ sung `jobTitle`/`candidateName` cho API danh sách đơn để tránh N+1 phía client (chốt trước khi làm UI Application).
+  - Các mục tùy chọn v0.1 đang hoãn: Swagger/OpenAPI, internal note, code-splitting bundle frontend và dọn asset mẫu chưa dùng.
+- Việc tiếp theo: tách nhánh `feature/frontend-candidate-profile` từ `dev` và triển khai Frontend Candidate Profile.
+
 ### 2026-12-18 - Frontend Public Jobs (danh sách và chi tiết tin công khai)
 
 - Đồng bộ `dev` sau khi PR #11 (`3bea27e`) được merge, tách nhánh `feature/frontend-public-jobs`.
