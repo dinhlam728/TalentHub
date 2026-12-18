@@ -142,6 +142,7 @@ export function RecruiterJobDetailPage() {
 
         <div className="d-flex flex-wrap gap-2">
           <Link className="btn btn-outline-secondary" to="/recruiter/jobs">Back to jobs</Link>
+          <Link className="btn btn-outline-primary" to={`/recruiter/applications?jobId=${job.jobId}`}>View applications</Link>
           {job.status === 'DRAFT' && (
             <Button
               variant="success"

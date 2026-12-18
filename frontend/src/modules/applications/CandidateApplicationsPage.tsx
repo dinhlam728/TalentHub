@@ -1,18 +1,13 @@
 import { Alert, Badge, Button, Spinner, Table } from 'react-bootstrap'
 import { Link, useSearchParams } from 'react-router-dom'
 import { formatDateTime } from '../jobs/jobTypes'
-import { APPLICATION_STATUS_LABELS } from './applicationTypes'
-import { APPLICATIONS_PAGE_SIZE, useCandidateApplications } from './useCandidateApplications'
-
-function parsePage(raw: string | null) {
-  if (!raw || !/^\d+$/.test(raw)) return 0
-  const page = Number(raw)
-  return page * APPLICATIONS_PAGE_SIZE <= 2_147_483_647 ? page : 0
-}
+import { ApplicationPagination } from './ApplicationPagination'
+import { APPLICATION_STATUS_LABELS, parseApplicationPage } from './applicationTypes'
+import { useCandidateApplications } from './useCandidateApplications'
 
 export function CandidateApplicationsPage() {
   const [params, setParams] = useSearchParams()
-  const page = parsePage(params.get('page'))
+  const page = parseApplicationPage(params.get('page'))
   const applications = useCandidateApplications(page)
   const result = applications.data
 
@@ -72,19 +67,8 @@ export function CandidateApplicationsPage() {
               ))}
             </tbody>
           </Table>
-          <nav className="d-flex flex-wrap justify-content-between align-items-center gap-2" aria-label="Application pages">
-            <span className="small text-body-secondary">
-              Page {result.page + 1} of {result.totalPages} ({result.totalItems} total)
-            </span>
-            {result.totalPages > 1 && (
-              <div className="d-flex gap-2">
-                <Button variant="outline-secondary" size="sm" disabled={page === 0}
-                  onClick={() => goToPage(page - 1)}>Previous</Button>
-                <Button variant="outline-secondary" size="sm" disabled={page + 1 >= result.totalPages}
-                  onClick={() => goToPage(page + 1)}>Next</Button>
-              </div>
-            )}
-          </nav>
+          <ApplicationPagination page={result.page} totalPages={result.totalPages} totalItems={result.totalItems}
+            onPageChange={goToPage} />
         </>
       )}
     </section>

@@ -2,6 +2,8 @@ import { Alert, Button, Container, Spinner } from 'react-bootstrap'
 import { Link, NavLink, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { CandidateApplicationDetailPage } from '../modules/applications/CandidateApplicationDetailPage'
 import { CandidateApplicationsPage } from '../modules/applications/CandidateApplicationsPage'
+import { RecruiterApplicationDetailPage } from '../modules/applications/RecruiterApplicationDetailPage'
+import { RecruiterApplicationsPage } from '../modules/applications/RecruiterApplicationsPage'
 import { AuthForm } from '../modules/auth/AuthForm'
 import type { Account, Role } from '../modules/auth/authApi'
 import { useCurrentAccount } from '../modules/auth/useCurrentAccount'
@@ -57,9 +59,14 @@ function App() {
                 Jobs
               </NavLink>
               {currentAccount?.role === 'RECRUITER' && (
-                <NavLink to="/recruiter/jobs" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
-                  My jobs
-                </NavLink>
+                <>
+                  <NavLink to="/recruiter/jobs" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
+                    My jobs
+                  </NavLink>
+                  <NavLink to="/recruiter/applications" className={({ isActive }) => isActive ? 'app-nav-link active' : 'app-nav-link'}>
+                    Applications
+                  </NavLink>
+                </>
               )}
               {currentAccount?.role === 'CANDIDATE' && (
                 <>
@@ -125,6 +132,8 @@ function App() {
               <Route path="/recruiter/jobs" element={<RecruiterJobsPage />} />
               <Route path="/recruiter/jobs/new" element={<RecruiterJobCreatePage />} />
               <Route path="/recruiter/jobs/:jobId" element={<RecruiterJobDetailPage />} />
+              <Route path="/recruiter/applications" element={<RecruiterApplicationsPage />} />
+              <Route path="/recruiter/applications/:applicationId" element={<RecruiterApplicationDetailPage />} />
             </Route>
 
             <Route path="*" element={

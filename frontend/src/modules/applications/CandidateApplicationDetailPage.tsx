@@ -3,6 +3,7 @@ import { Alert, Badge, Button, Modal, Spinner } from 'react-bootstrap'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { getApiError } from '../../shared/api/client'
 import { formatDateTime } from '../jobs/jobTypes'
+import { ApplicationHistory } from './ApplicationHistory'
 import { ApplicationSnapshot } from './ApplicationSnapshot'
 import { APPLICATION_STATUS_LABELS, canWithdraw } from './applicationTypes'
 import { useCandidateApplication, useWithdrawApplication } from './useCandidateApplications'
@@ -65,23 +66,7 @@ function ApplicationDetail({ id, backTo }: { id: number; backTo: string }) {
           onClick={() => setShowConfirm(true)}>Withdraw application</Button>
       )}
 
-      <section className="border-top pt-4 mt-4" aria-labelledby="history-heading">
-        <h2 id="history-heading" className="h5">Status history</h2>
-        {application.history.length === 0 ? <p className="mb-0">No status changes recorded.</p> : (
-          <ol className="list-group list-group-flush">
-            {application.history.map((event) => (
-              <li key={event.id} className="list-group-item d-flex flex-wrap justify-content-between gap-2 px-0">
-                <span>
-                  {event.oldStatus === null ? 'Application submitted' :
-                    `${APPLICATION_STATUS_LABELS[event.oldStatus]} → ${APPLICATION_STATUS_LABELS[event.newStatus]}`}
-                </span>
-                <time className="small text-body-secondary" dateTime={event.changedAt}>{formatDateTime(event.changedAt)}</time>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-
+      <ApplicationHistory history={application.history} />
       <ApplicationSnapshot snapshot={application.profileSnapshot} />
 
       <Modal show={showConfirm} onHide={closeConfirm} centered

@@ -1,14 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getApiError } from '../../shared/api/client'
 import { useSession } from '../auth/session'
+import { APPLICATIONS_PAGE_SIZE } from './applicationTypes'
 import {
   getCandidateApplication,
   listCandidateApplications,
   submitApplication,
   withdrawApplication,
 } from './candidateApplicationsApi'
-
-export const APPLICATIONS_PAGE_SIZE = 10
 
 const listsKey = (revision: number) => ['candidate', 'applications', revision, 'list'] as const
 const detailKey = (revision: number, id: number) => ['candidate', 'applications', revision, 'detail', id] as const
