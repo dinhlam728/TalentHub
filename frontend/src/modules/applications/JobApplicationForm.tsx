@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
 import { Alert, Button, Form } from 'react-bootstrap'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
@@ -7,7 +6,7 @@ import { z } from 'zod'
 import { getApiError } from '../../shared/api/client'
 import { optionalWebUrl } from '../../shared/validation/webUrl'
 import { useCandidateProfile } from '../profile/useCandidateProfile'
-import { submitApplication } from './candidateApplicationsApi'
+import { useSubmitApplication } from './useCandidateApplications'
 
 const applicationSchema = z.object({
   cvUrl: optionalWebUrl(true).min(1, 'Enter a CV link.'),
@@ -21,9 +20,7 @@ const requiredFields = [
 
 export function JobApplicationForm({ jobId }: { jobId: number }) {
   const profile = useCandidateProfile()
-  const application = useMutation({
-    mutationFn: (cvUrl: string) => submitApplication(jobId, cvUrl),
-  })
+  const application = useSubmitApplication(jobId)
   const { register, handleSubmit, setError, formState: { errors } } = useForm({
     resolver: zodResolver(applicationSchema),
     values: { cvUrl: profile.data?.cvUrl ?? '' },
@@ -34,7 +31,10 @@ export function JobApplicationForm({ jobId }: { jobId: number }) {
   if (application.isSuccess) {
     return (
       <Alert variant="success" className="mb-0" role="status">
-        Application submitted. Your application number is #{application.data.id}.
+        Application submitted.{' '}
+        <Link className="alert-link" to={`/candidate/applications/${application.data.id}`}>
+          View application #{application.data.id}
+        </Link>
       </Alert>
     )
   }
