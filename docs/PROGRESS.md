@@ -4,7 +4,7 @@
 
 TalentHub v0.1.0 đã chốt trên `main` tại `d4a750c` (tag `v0.1.0`). Nhánh làm việc hiện tại `feature/v0.1-review-fixes` (tách từ `v0.1.0`) đã hoàn tất toàn bộ 14 hạng mục khắc phục sau review (`R01–R11c`), gồm sửa lỗi cache/auth/pagination/UI, tách code-splitting bundle, bổ sung `jobTitle` ở API chi tiết đơn, bộ test Vitest + CI và 8 test hồi quy biên ở backend. Xem báo cáo chi tiết cho Codex tại [V0.1_REVIEW_REPORT.md](V0.1_REVIEW_REPORT.md).
 
-Kiểm chứng cục bộ trên nhánh `feature/v0.1-review-fixes` đạt **53/53 test backend** (MySQL 8.0 tạm, JDK 25.0.1), **15/15 test Vitest frontend**, `eslint`, `tsc -b && vite build` (Node.js 22.13.0) và **7/7 nhóm kiểm thử trình duyệt** trên bản build `vite preview` + backend JAR. Bundle JS đầu vào giảm từ **590,60 kB** (gzip **181,81 kB**) xuống **397,66 kB** (gzip **128,03 kB**), không còn cảnh báo chunk > 500 kB.
+Sau khi rà soát độc lập ba commit đến `2e83e21`, đã sửa thêm **F01–F04**, tích hợp bộ test trình duyệt **Playwright** vào CI (`.github/workflows/ci.yml`), và push lên nhánh `feature/v0.1-review-fixes` (chưa merge). Kiểm tra đạt **53/53 test backend**, **15/15 Vitest**, **4/4 Playwright** với API giả lập và **7/7 nhóm E2E** với backend JAR và MySQL tạm. Lint và build đạt. Entry JS hiện là **398,10 kB** (gzip **128,15 kB**), không có cảnh báo chunk > 500 kB.
 
 | Hạng mục | Trạng thái |
 |---|---|
@@ -24,8 +24,9 @@ Kiểm chứng cục bộ trên nhánh `feature/v0.1-review-fixes` đạt **53/5
 
 Mốc v0.1 đã chốt. Khi bắt đầu phiên bản tiếp theo, xác định phạm vi mới dựa trên [PROJECT_SCOPE.md](PROJECT_SCOPE.md).
 
-- [x] Tối ưu JavaScript tải ở lần mở đầu tiên (`R10`): tách hàm kiểm tra URL không phụ thuộc `zod`, lazy-load các màn hình Auth/Candidate/Recruiter/Chi tiết tin và `JobApplicationForm`. Bundle đầu vào giảm từ 590,60 kB (gzip 181,81 kB) xuống 397,66 kB (gzip 128,03 kB), hết cảnh báo Vite > 500 kB. (Chưa đo thời gian tải dưới cấu hình mạng di động giả lập.)
-- [ ] Mở PR cho nhánh `feature/v0.1-review-fixes`, kiểm tra CI và đồng bộ `dev` với `main` sau merge.
+- [x] Tách bundle theo trang (`R10`) và kiểm tra phục hồi khi tải trang lỗi (`F03`). Chưa đo thời gian tải trên mạng di động giả lập.
+- [x] Sửa F01–F04, thêm Playwright và tích hợp vào CI trên nhánh `feature/v0.1-review-fixes`.
+- [ ] Mở PR từ `feature/v0.1-review-fixes` vào `dev` (chưa merge) và kiểm tra kết quả các check CI trước khi xét PR từ `dev` vào `main`.
 - [ ] Ghi chú nội bộ của Recruiter là mục tùy chọn còn hoãn.
 
 ## Quyết định và ràng buộc
@@ -36,6 +37,17 @@ Mốc v0.1 đã chốt. Khi bắt đầu phiên bản tiếp theo, xác định 
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-19 - Sửa F01–F04 sau rà soát độc lập
+
+- `frontend/src/modules/jobs/RecruiterJobDetailPage.tsx` giữ cảnh báo lưu thất bại khi `409 INVALID_JOB_STATE` khiến form nháp bị gỡ. Lỗi validation thông thường vẫn do form xử lý. Khóa các trường và nút lưu khi đang lưu hoặc đăng tin, chặn đăng trong lúc lưu và xóa lỗi đăng cũ khi bắt đầu sửa.
+- `frontend/src/app/App.tsx` và `PageBoundary.tsx` giữ thanh điều hướng, hiển thị nút tải lại khi trang lỗi và đặt lại trạng thái lỗi khi đổi đường dẫn. `App.css` cho phép tiêu đề tin trong phần phụ xuống dòng ở màn hình nhỏ.
+- Bổ sung `@playwright/test` trong `frontend/package.json` và lockfile, `frontend/playwright.config.ts` (dùng Chromium cố định khi `CI=true`, giữ Chrome cài sẵn ở local, bật `forbidOnly` trên CI), `frontend/tests/review-fixes.browser.ts` và bỏ qua `test-results/` trong `frontend/.gitignore`. Đã tích hợp hai bước `npx playwright install --with-deps chromium` và `npx playwright test` vào job `frontend` trong `.github/workflows/ci.yml`.
+- Backend chạy `./mvnw.cmd -o -B -ntp clean verify` với JDK 25, MySQL 8.0 tạm, Flyway V1–V4. Đạt 53/53, không lỗi hoặc bỏ qua. Không sửa backend, schema hay API.
+- Frontend chạy lại `npm.cmd run lint`, `npm.cmd test` (15/15) và `npm.cmd run test:browser` (build đạt `398,10 kB` / `128,15 kB` gzip, 4/4 Playwright pass). Đã kiểm tra xung đột lưu, phản hồi đăng chậm, tải lại sau lỗi 404 của chunk và tiêu đề 100 ký tự liền ở 360 px.
+- Chạy riêng kịch bản E2E tạm bằng Playwright với Chrome headless, Vite preview, JAR vừa build và MySQL 8.0 mới. Đạt 7/7 nhóm gồm quản lý tin, tìm kiếm và phân trang, tài khoản và hồ sơ, snapshot và rút đơn, lọc và xử lý đơn, quyền sở hữu và đổi phiên, xung đột lưu thật và kiểm tra 360 px. Không có ngoại lệ JavaScript chưa xử lý. SQL xác nhận 4 đơn, 9 sự kiện, không trùng cặp ứng viên–tin hoặc sai người thực hiện. Kịch bản toàn luồng này không nằm trong bộ 4 test giả lập.
+- Ôn tập cách chọn component giữ thông báo khi form bị gỡ, dùng `fieldset disabled` để tránh chỉnh sửa khi đang gửi, phân biệt trạng thái chờ của `Suspense` với lỗi render do Error Boundary xử lý, và tách browser channel giữa CI (`chromium`) với local (`chrome`).
+- Đã commit và push nhánh `feature/v0.1-review-fixes` (chưa merge, giữ nguyên tag `v0.1.0`). Tiếp theo là mở PR vào `dev` và theo dõi các check CI.
+
 ### 2026-12-19 - Khắc phục toàn bộ hạng mục review v0.1.0 (R01–R11c)
 
 - Tách nhánh `feature/v0.1-review-fixes` từ tag `v0.1.0` (`d4a750c`, giữ nguyên tag và chưa commit/push).
