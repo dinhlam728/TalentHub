@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Alert, Badge, Button, Modal, Pagination, Spinner, Table } from 'react-bootstrap'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getApiError } from '../../shared/api/client'
+import { parsePageParam } from '../../shared/pagination/pageParam'
 import {
   EMPLOYMENT_TYPE_LABELS,
   EXPERIENCE_LEVEL_LABELS,
@@ -13,7 +14,12 @@ import {
 } from './jobTypes'
 import type { Job } from './jobTypes'
 import { jobErrorMessage } from './recruiterJobsApi'
-import { useCloseRecruiterJob, usePublishRecruiterJob, useRecruiterJobsList } from './useRecruiterJobs'
+import {
+  RECRUITER_JOBS_PAGE_SIZE,
+  useCloseRecruiterJob,
+  usePublishRecruiterJob,
+  useRecruiterJobsList,
+} from './useRecruiterJobs'
 
 interface ActionFeedback {
   variant: 'success' | 'danger'
@@ -22,14 +28,10 @@ interface ActionFeedback {
   fieldErrors?: Record<string, string>
 }
 
-function parsePageParam(raw: string | null) {
-  if (!raw || !/^\d+$/.test(raw)) return 0
-  return Number.parseInt(raw, 10)
-}
-
 export function RecruiterJobsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const page = parsePageParam(searchParams.get('page'))
+  const page = parsePageParam(searchParams.get('page'), RECRUITER_JOBS_PAGE_SIZE)
+  const detailSearch = page > 0 ? `?page=${page}` : ''
   const jobsQuery = useRecruiterJobsList(page)
   const publishJob = usePublishRecruiterJob()
   const closeJob = useCloseRecruiterJob()
@@ -108,7 +110,7 @@ export function RecruiterJobsPage() {
           )}
           {feedback.jobId !== undefined && (
             <div className="mt-2">
-              <Link to={`/recruiter/jobs/${feedback.jobId}`}>Open draft to complete</Link>
+              <Link to={`/recruiter/jobs/${feedback.jobId}${detailSearch}`}>Open draft to complete</Link>
             </div>
           )}
         </Alert>
@@ -158,7 +160,7 @@ export function RecruiterJobsPage() {
                   return (
                     <tr key={job.jobId}>
                       <td>
-                        <Link className="fw-semibold text-decoration-none" to={`/recruiter/jobs/${job.jobId}`}>
+                        <Link className="fw-semibold text-decoration-none" to={`/recruiter/jobs/${job.jobId}${detailSearch}`}>
                           {job.title}
                         </Link>
                         <div className="text-muted small">#{job.jobId}</div>
@@ -182,7 +184,7 @@ export function RecruiterJobsPage() {
                         <div className="d-inline-flex gap-2">
                           <Link
                             className="btn btn-sm btn-outline-secondary"
-                            to={`/recruiter/jobs/${job.jobId}`}
+                            to={`/recruiter/jobs/${job.jobId}${detailSearch}`}
                           >
                             {job.status === 'DRAFT' ? 'Edit' : 'View'}
                           </Link>
@@ -230,8 +232,14 @@ export function RecruiterJobsPage() {
         </>
       )}
 
-      <Modal show={jobToClose !== null} onHide={() => setJobToClose(null)} centered>
-        <Modal.Header closeButton>
+      <Modal
+        show={jobToClose !== null}
+        onHide={() => { if (!closeJob.isPending) setJobToClose(null) }}
+        backdrop={closeJob.isPending ? 'static' : true}
+        keyboard={!closeJob.isPending}
+        centered
+      >
+        <Modal.Header closeButton={!closeJob.isPending}>
           <Modal.Title>Close job posting</Modal.Title>
         </Modal.Header>
         <Modal.Body>

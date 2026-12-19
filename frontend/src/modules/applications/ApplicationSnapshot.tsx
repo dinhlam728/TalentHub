@@ -1,11 +1,11 @@
 import { Badge, Col, Row } from 'react-bootstrap'
-import { optionalWebUrl } from '../../shared/validation/webUrl'
+import { isValidWebUrl } from '../../shared/validation/isValidWebUrl'
 import type { ProfileSnapshot } from './applicationTypes'
 
 function SnapshotLink({ label, url, httpsOnly }: { label: string; url: string | null; httpsOnly: boolean }) {
-  const parsed = optionalWebUrl(httpsOnly).safeParse(url)
-  if (!parsed.success || !parsed.data) return <span>—</span>
-  return <a href={parsed.data} target="_blank" rel="noopener noreferrer">{label}</a>
+  const trimmed = url?.trim() ?? ''
+  if (!trimmed || !isValidWebUrl(trimmed, httpsOnly)) return <span>—</span>
+  return <a href={trimmed} target="_blank" rel="noopener noreferrer">{label}</a>
 }
 
 export function ApplicationSnapshot({ snapshot }: { snapshot: ProfileSnapshot }) {

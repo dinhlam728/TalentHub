@@ -15,6 +15,7 @@ export function usePublicJobs(params: PublicJobSearchParams) {
     queryKey: publicJobKeys.list(params),
     queryFn: ({ signal }) => listPublicJobs(params, signal),
     placeholderData: keepPreviousData,
+    retry: false,
   })
 }
 

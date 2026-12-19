@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Alert, Badge, Button, Col, Modal, Row, Spinner } from 'react-bootstrap'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { getApiError } from '../../shared/api/client'
@@ -28,32 +28,32 @@ function parseJobId(raw: string | undefined) {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null
 }
 
-export function RecruiterJobDetailPage() {
-  const { jobId: rawJobId } = useParams()
-  const location = useLocation()
-  const jobId = parseJobId(rawJobId)
-
+function RecruiterJobDetail({
+  jobId,
+  backTo,
+  initialNotice,
+}: {
+  jobId: number
+  backTo: string
+  initialNotice: string | null
+}) {
   const jobQuery = useRecruiterJob(jobId)
-  const updateJob = useUpdateRecruiterJob(jobId ?? 0)
+  const updateJob = useUpdateRecruiterJob(jobId)
   const publishJob = usePublishRecruiterJob()
   const closeJob = useCloseRecruiterJob()
 
-  const initialNotice = typeof location.state?.notice === 'string' ? location.state.notice : null
   const [notice, setNotice] = useState<string | null>(initialNotice)
   const [actionError, setActionError] = useState<string | null>(null)
   const [publishFieldErrors, setPublishFieldErrors] = useState<Record<string, string> | undefined>(undefined)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [showCloseModal, setShowCloseModal] = useState(false)
 
-  if (jobId === null) {
-    return (
-      <section className="page-card">
-        <h1>Job posting not found</h1>
-        <p className="text-muted">The requested job ID is invalid.</p>
-        <Link className="btn btn-outline-primary" to="/recruiter/jobs">Back to jobs</Link>
-      </section>
-    )
-  }
+  const handleDirtyChange = useCallback((dirty: boolean) => {
+    setHasUnsavedChanges(dirty)
+    if (dirty) {
+      setPublishFieldErrors(undefined)
+    }
+  }, [])
 
   if (jobQuery.isPending) {
     return (
@@ -74,7 +74,7 @@ export function RecruiterJobDetailPage() {
           {jobErrorMessage(jobQuery.error, 'Could not load this job posting.')}
         </Alert>
         <div className="d-flex gap-2">
-          <Link className="btn btn-outline-primary" to="/recruiter/jobs">Back to jobs</Link>
+          <Link className="btn btn-outline-primary" to={backTo}>Back to jobs</Link>
           {!isNotFound && (
             <Button variant="outline-dark" disabled={jobQuery.isFetching} onClick={() => void jobQuery.refetch()}>
               {jobQuery.isFetching ? 'Loading…' : 'Try again'}
@@ -141,8 +141,10 @@ export function RecruiterJobDetailPage() {
         </div>
 
         <div className="d-flex flex-wrap gap-2">
-          <Link className="btn btn-outline-secondary" to="/recruiter/jobs">Back to jobs</Link>
-          <Link className="btn btn-outline-primary" to={`/recruiter/applications?jobId=${job.jobId}`}>View applications</Link>
+          <Link className="btn btn-outline-secondary" to={backTo}>Back to jobs</Link>
+          {job.status !== 'DRAFT' && (
+            <Link className="btn btn-outline-primary" to={`/recruiter/applications?jobId=${job.jobId}`}>View applications</Link>
+          )}
           {job.status === 'DRAFT' && (
             <Button
               variant="success"
@@ -206,7 +208,7 @@ export function RecruiterJobDetailPage() {
             submitLabel="Save draft"
             submittingLabel="Saving draft…"
             externalFieldErrors={publishFieldErrors}
-            onDirtyChange={setHasUnsavedChanges}
+            onDirtyChange={handleDirtyChange}
             onSubmit={handleSaveDraft}
           />
         </>
@@ -262,8 +264,14 @@ export function RecruiterJobDetailPage() {
         </div>
       )}
 
-      <Modal show={showCloseModal} onHide={() => setShowCloseModal(false)} centered>
-        <Modal.Header closeButton>
+      <Modal
+        show={showCloseModal}
+        onHide={() => { if (!closeJob.isPending) setShowCloseModal(false) }}
+        backdrop={closeJob.isPending ? 'static' : true}
+        keyboard={!closeJob.isPending}
+        centered
+      >
+        <Modal.Header closeButton={!closeJob.isPending}>
           <Modal.Title>Close job posting</Modal.Title>
         </Modal.Header>
         <Modal.Body>
@@ -286,4 +294,24 @@ export function RecruiterJobDetailPage() {
       </Modal>
     </section>
   )
+}
+
+export function RecruiterJobDetailPage() {
+  const { jobId: rawJobId } = useParams()
+  const location = useLocation()
+  const backTo = `/recruiter/jobs${location.search}`
+  const jobId = parseJobId(rawJobId)
+  const initialNotice = typeof location.state?.notice === 'string' ? location.state.notice : null
+
+  if (jobId === null) {
+    return (
+      <section className="page-card">
+        <h1>Job posting not found</h1>
+        <p className="text-muted">The requested job ID is invalid.</p>
+        <Link className="btn btn-outline-primary" to={backTo}>Back to jobs</Link>
+      </section>
+    )
+  }
+
+  return <RecruiterJobDetail key={jobId} jobId={jobId} backTo={backTo} initialNotice={initialNotice} />
 }

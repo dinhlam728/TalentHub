@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react'
 import { Alert, Badge, Button, Col, Form, Pagination, Row, Spinner } from 'react-bootstrap'
 import { Link, useSearchParams } from 'react-router-dom'
+import { parsePageParam } from '../../shared/pagination/pageParam'
 import {
   EMPLOYMENT_TYPE_LABELS,
   EMPLOYMENT_TYPES,
@@ -35,7 +36,7 @@ function parseSearchParams(searchParams: URLSearchParams): PublicJobSearchParams
     experienceLevel: VALID_EXPERIENCE_LEVELS.has(rawLevel) ? (rawLevel as ExperienceLevel) : undefined,
     employmentType: VALID_EMPLOYMENT_TYPES.has(rawType) ? (rawType as EmploymentType) : undefined,
     sort: VALID_SORTS.has(rawSort) ? (rawSort as PublicJobSort) : DEFAULT_PUBLIC_JOB_SORT,
-    page: rawPage && /^\d+$/.test(rawPage) ? Number.parseInt(rawPage, 10) : 0,
+    page: parsePageParam(rawPage, PAGE_SIZE),
     size: PAGE_SIZE,
   }
 }
@@ -44,6 +45,7 @@ export function PublicJobsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = parseSearchParams(searchParams)
   const jobsQuery = usePublicJobs(filters)
+  const detailSearch = searchParams.toString() ? `?${searchParams.toString()}` : ''
 
   const hasActiveFilters = Boolean(
     filters.q
@@ -88,12 +90,17 @@ export function PublicJobsPage() {
     setSearchParams(next)
   }
 
-  const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const formData = new FormData(event.currentTarget)
+  const readTextInputs = (form: HTMLFormElement | null) => {
+    if (!form) return {}
+    const formData = new FormData(form)
     const q = String(formData.get('q') ?? '').trim()
     const location = String(formData.get('location') ?? '').trim()
-    updateParams({ q: q || undefined, location: location || undefined }, true)
+    return { q: q || undefined, location: location || undefined }
+  }
+
+  const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    updateParams(readTextInputs(event.currentTarget), true)
   }
 
   const handleClearFilters = () => {
@@ -150,6 +157,7 @@ export function PublicJobsPage() {
               <Form.Select
                 value={filters.experienceLevel ?? ''}
                 onChange={(event) => updateParams({
+                  ...readTextInputs(event.currentTarget.form),
                   experienceLevel: (event.target.value || undefined) as ExperienceLevel | undefined,
                 })}
               >
@@ -166,6 +174,7 @@ export function PublicJobsPage() {
               <Form.Select
                 value={filters.employmentType ?? ''}
                 onChange={(event) => updateParams({
+                  ...readTextInputs(event.currentTarget.form),
                   employmentType: (event.target.value || undefined) as EmploymentType | undefined,
                 })}
               >
@@ -181,7 +190,10 @@ export function PublicJobsPage() {
               <Form.Label>Sort by</Form.Label>
               <Form.Select
                 value={filters.sort}
-                onChange={(event) => updateParams({ sort: event.target.value as PublicJobSort })}
+                onChange={(event) => updateParams({
+                  ...readTextInputs(event.currentTarget.form),
+                  sort: event.target.value as PublicJobSort,
+                })}
               >
                 {PUBLIC_JOB_SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
@@ -238,7 +250,7 @@ export function PublicJobsPage() {
                 <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                   <div>
                     <h2 className="job-list-title mb-1">
-                      <Link className="text-decoration-none" to={`/jobs/${job.jobId}`}>
+                      <Link className="text-decoration-none" to={`/jobs/${job.jobId}${detailSearch}`}>
                         {job.title}
                       </Link>
                     </h2>
@@ -270,7 +282,7 @@ export function PublicJobsPage() {
                   <div>
                     Published {formatDateTime(job.publishedAt)} · Deadline {formatDateTime(job.deadlineAt)}
                   </div>
-                  <Link className="btn btn-sm btn-outline-primary" to={`/jobs/${job.jobId}`}>
+                  <Link className="btn btn-sm btn-outline-primary" to={`/jobs/${job.jobId}${detailSearch}`}>
                     View details
                   </Link>
                 </div>

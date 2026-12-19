@@ -20,6 +20,20 @@ export const api = axios.create({
 })
 
 const PUBLIC_AUTH_PATHS = new Set(['/auth/login', '/auth/register'])
+const PUBLIC_JOB_DETAIL_PATH = /^\/jobs\/\d+$/
+
+function normalizePath(url: string | undefined): string {
+  if (!url) return ''
+  const path = url.split('?', 1)[0]
+  return path.startsWith('/') ? path : `/${path}`
+}
+
+function isPublicRequest(method: string | undefined, url: string | undefined): boolean {
+  const path = normalizePath(url)
+  if (PUBLIC_AUTH_PATHS.has(path)) return true
+  const normalizedMethod = (method ?? 'get').toLowerCase()
+  return normalizedMethod === 'get' && (path === '/jobs' || PUBLIC_JOB_DETAIL_PATH.test(path))
+}
 
 let requestInterceptorId: number | null = null
 let responseInterceptorId: number | null = null
@@ -40,7 +54,7 @@ export function configureApiAuth({ getAccessToken, onUnauthorized }: ApiAuthHook
   requestInterceptorId = api.interceptors.request.use((config) => {
     const token = getAccessToken()
     const headers = AxiosHeaders.from(config.headers)
-    if (token && !headers.has('Authorization') && !PUBLIC_AUTH_PATHS.has(config.url ?? '')) {
+    if (token && !headers.has('Authorization') && !isPublicRequest(config.method, config.url)) {
       headers.set('Authorization', `Bearer ${token}`)
     }
     config.headers = headers

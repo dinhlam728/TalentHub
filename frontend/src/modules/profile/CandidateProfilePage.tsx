@@ -6,6 +6,7 @@ import type { Control } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { getApiError } from '../../shared/api/client'
+import { parsePageParam } from '../../shared/pagination/pageParam'
 import { optionalWebUrl } from '../../shared/validation/webUrl'
 import type { CandidateProfile, ProfilePayload } from './candidateProfileApi'
 import { SKILLS_PAGE_SIZE, useCandidateProfile, useProfileSkills, useSaveCandidateProfile } from './useCandidateProfile'
@@ -95,9 +96,7 @@ function toPayload(values: ProfileFormValues): ProfilePayload {
 
 function SkillPicker({ control }: { control: Control<ProfileFormValues> }) {
   const [params, setParams] = useSearchParams()
-  const requestedPage = Number(params.get('skillPage') ?? '0')
-  const page = Number.isInteger(requestedPage) && requestedPage >= 0
-    && requestedPage * SKILLS_PAGE_SIZE <= 2_147_483_647 ? requestedPage : 0
+  const page = parsePageParam(params.get('skillPage'), SKILLS_PAGE_SIZE)
   const skills = useProfileSkills(page)
   const catalog = skills.data
 
