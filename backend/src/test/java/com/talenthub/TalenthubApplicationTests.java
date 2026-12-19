@@ -122,6 +122,17 @@ class TalenthubApplicationTests {
     }
 
     @Test
+    void returnsTheApiErrorForUnsupportedMediaType() throws Exception {
+        mvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("email=test@example.test"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.code").value("UNSUPPORTED_MEDIA_TYPE"))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(jsonPath("$.fieldErrors").doesNotExist());
+    }
+
+    @Test
     void returnsTheSameLoginErrorForWrongPasswordAndUnknownEmail() throws Exception {
         String email = testEmail();
         register(email).andExpect(status().isCreated());

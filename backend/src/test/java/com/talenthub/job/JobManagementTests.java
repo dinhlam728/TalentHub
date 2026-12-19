@@ -231,6 +231,72 @@ class JobManagementTests {
         }
     }
 
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void onlyOneConcurrentCloseCanTransitionAPublishedJob() throws Exception {
+        long recruiter = account("RECRUITER");
+        try {
+            long job = createDraft(recruiter, readyDraft());
+            mvc.perform(post(OWNED + "/" + job + "/publish").with(actor(recruiter, "RECRUITER")))
+                    .andExpect(status().isOk());
+            var start = new CyclicBarrier(2);
+            Callable<Integer> close = () -> {
+                start.await(10, TimeUnit.SECONDS);
+                return mvc.perform(post(OWNED + "/" + job + "/close").with(actor(recruiter, "RECRUITER")))
+                        .andReturn().getResponse().getStatus();
+            };
+            try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+                var first = executor.submit(close);
+                var second = executor.submit(close);
+                assertThat(new int[]{first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS)})
+                        .containsExactlyInAnyOrder(200, 409);
+                assertThat(jdbc.queryForObject("SELECT status FROM jobs WHERE id = ?", String.class, job))
+                        .isEqualTo("CLOSED");
+            }
+        } finally {
+            jdbc.update("DELETE FROM jobs WHERE recruiter_id = ?", recruiter);
+            jdbc.update("DELETE FROM users WHERE id = ?", recruiter);
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void concurrentEditAndPublishLeaveAConsistentPublishedJob() throws Exception {
+        long recruiter = account("RECRUITER");
+        try {
+            long job = createDraft(recruiter, readyDraft());
+            var start = new CyclicBarrier(2);
+            Callable<Integer> edit = () -> {
+                start.await(10, TimeUnit.SECONDS);
+                return mvc.perform(patch(OWNED + "/" + job).with(actor(recruiter, "RECRUITER"))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"title\":\"Updated Before Publish\"}"))
+                        .andReturn().getResponse().getStatus();
+            };
+            Callable<Integer> publish = () -> {
+                start.await(10, TimeUnit.SECONDS);
+                return mvc.perform(post(OWNED + "/" + job + "/publish").with(actor(recruiter, "RECRUITER")))
+                        .andReturn().getResponse().getStatus();
+            };
+            try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+                var editResult = executor.submit(edit);
+                var publishResult = executor.submit(publish);
+                int editStatus = editResult.get(15, TimeUnit.SECONDS);
+                int publishStatus = publishResult.get(15, TimeUnit.SECONDS);
+                assertThat(publishStatus).isEqualTo(200);
+                assertThat(editStatus).isIn(200, 409);
+                assertThat(jdbc.queryForObject("SELECT status FROM jobs WHERE id = ?", String.class, job))
+                        .isEqualTo("PUBLISHED");
+                String expectedTitle = editStatus == 200 ? "Updated Before Publish" : "Backend Developer";
+                assertThat(jdbc.queryForObject("SELECT title FROM jobs WHERE id = ?", String.class, job))
+                        .isEqualTo(expectedTitle);
+            }
+        } finally {
+            jdbc.update("DELETE FROM jobs WHERE recruiter_id = ?", recruiter);
+            jdbc.update("DELETE FROM users WHERE id = ?", recruiter);
+        }
+    }
+
     private Map<String, Object> readyDraft() {
         return Map.of("title", "Backend Developer", "description", "Build Java APIs.",
                 "requirements", "Spring experience", "location", "Da Nang",

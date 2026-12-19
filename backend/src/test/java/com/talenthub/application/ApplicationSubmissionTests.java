@@ -96,9 +96,22 @@ class ApplicationSubmissionTests {
     }
 
     @Test
+    void trimsLeadingAndTrailingWhitespaceOnSubmittedCvUrl() throws Exception {
+        var fixture = fixture();
+        long application = applicationId(submit(fixture, Map.of("cvUrl", "  " + CV + "  "))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.jobId").value(fixture.job()))
+                .andExpect(jsonPath("$.status").value("APPLIED")));
+
+        var snapshot = json.readTree(jdbc.queryForObject(
+                "SELECT profile_snapshot FROM applications WHERE id = ?", String.class, application));
+        assertThat(snapshot.get("cvUrl").asString()).isEqualTo(CV);
+    }
+
+    @Test
     void requiresHttpsCvInEveryRequestEvenWhenTheProfileHasOne() throws Exception {
         var fixture = fixture();
-        for (var invalid : new String[]{"", "http://example.test/cv.pdf", "https:///cv.pdf",
+        for (var invalid : new String[]{"", "   ", "http://example.test/cv.pdf", "https:///cv.pdf",
                 "https://user:password@example.test/cv.pdf"}) {
             submit(fixture, Map.of("cvUrl", invalid)).andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.fieldErrors.cvUrl").exists());

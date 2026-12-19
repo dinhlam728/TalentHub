@@ -20,7 +20,12 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
             """)
     Page<ApplicationListItem> findByCandidateId(long candidateId, Pageable pageable);
 
-    Optional<JobApplication> findByIdAndCandidateId(long id, long candidateId);
+    @Query("""
+            select new com.talenthub.application.persistence.ApplicationWithJobTitle(a, j.title)
+            from JobApplication a join Job j on j.id = a.jobId
+            where a.id = :id and a.candidateId = :candidateId
+            """)
+    Optional<ApplicationWithJobTitle> findDetailByIdAndCandidateId(long id, long candidateId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<JobApplication> findForUpdateByIdAndCandidateId(long id, long candidateId);
@@ -37,10 +42,11 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     Page<RecruiterApplicationListItem> findForRecruiter(long recruiterId, Long jobId, Status status, Pageable pageable);
 
     @Query("""
-            select a from JobApplication a
-            where a.id = :id and a.jobId in (select j.id from Job j where j.recruiterId = :recruiterId)
+            select new com.talenthub.application.persistence.ApplicationWithJobTitle(a, j.title)
+            from JobApplication a join Job j on j.id = a.jobId
+            where a.id = :id and j.recruiterId = :recruiterId
             """)
-    Optional<JobApplication> findByIdForRecruiter(long id, long recruiterId);
+    Optional<ApplicationWithJobTitle> findDetailByIdForRecruiter(long id, long recruiterId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
