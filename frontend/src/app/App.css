@@ -113,6 +113,7 @@
 
 .page-header .page-subtitle {
   margin-bottom: 0;
+  overflow-wrap: anywhere;
 }
 
 .auth-card .form-label,

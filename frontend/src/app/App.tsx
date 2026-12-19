@@ -1,9 +1,10 @@
-import { lazy, Suspense } from 'react'
+import { lazy } from 'react'
 import { Alert, Button, Container, Spinner } from 'react-bootstrap'
-import { Link, NavLink, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import type { Account, Role } from '../modules/auth/authApi'
 import { useCurrentAccount } from '../modules/auth/useCurrentAccount'
 import { PublicJobsPage } from '../modules/jobs/PublicJobsPage'
+import { PageBoundary } from './PageBoundary'
 import './App.css'
 
 const PublicJobDetailPage = lazy(() =>
@@ -63,6 +64,7 @@ function RequireRole({ account, role }: { account: Account | undefined; role: Ro
 }
 
 function App() {
+  const { pathname } = useLocation()
   const { accessToken, account, sessionRejected, signOut } = useCurrentAccount()
   const currentAccount = accessToken ? account.data : undefined
   const authRedirectPath = currentAccount ? homePath[currentAccount.role] : '/jobs'
@@ -131,11 +133,7 @@ function App() {
             </Button>
           </Alert>
         ) : (
-          <Suspense fallback={
-            <div className="session-status" role="status">
-              <Spinner as="span" size="sm" className="me-2" aria-hidden="true" /> Loading page…
-            </div>
-          }>
+          <PageBoundary key={pathname}>
             <Routes>
               <Route path="/" element={<Navigate to="/jobs" replace />} />
               <Route path="/jobs" element={<PublicJobsPage />} />
@@ -170,7 +168,7 @@ function App() {
                 </section>
               } />
             </Routes>
-          </Suspense>
+          </PageBoundary>
         )}
       </Container>
     </div>

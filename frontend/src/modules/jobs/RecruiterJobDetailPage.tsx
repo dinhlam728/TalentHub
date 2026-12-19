@@ -51,6 +51,7 @@ function RecruiterJobDetail({
   const handleDirtyChange = useCallback((dirty: boolean) => {
     setHasUnsavedChanges(dirty)
     if (dirty) {
+      setActionError(null)
       setPublishFieldErrors(undefined)
     }
   }, [])
@@ -92,8 +93,14 @@ function RecruiterJobDetail({
     setNotice(null)
     setActionError(null)
     setPublishFieldErrors(undefined)
-    await updateJob.mutateAsync(payload)
-    setNotice('Draft changes saved.')
+    try {
+      await updateJob.mutateAsync(payload)
+      setNotice('Draft changes saved.')
+    } catch (error) {
+      // Refreshing the job after a conflict can unmount JobForm.
+      if (getApiError(error)?.code !== 'INVALID_JOB_STATE') throw error
+      setActionError('The job status changed. Your draft changes were not saved.')
+    }
   }
 
   const handlePublish = async () => {
@@ -148,7 +155,7 @@ function RecruiterJobDetail({
           {job.status === 'DRAFT' && (
             <Button
               variant="success"
-              disabled={publishJob.isPending || hasUnsavedChanges}
+              disabled={publishJob.isPending || updateJob.isPending || hasUnsavedChanges}
               title={hasUnsavedChanges ? 'Save your draft changes before publishing.' : undefined}
               onClick={() => void handlePublish()}
             >
@@ -202,15 +209,17 @@ function RecruiterJobDetail({
               ? 'You have unsaved changes. Save the draft before publishing.'
               : 'Required to publish: title, description, requirements, location, experience level, employment type, and a future deadline.'}
           </Alert>
-          <JobForm
-            key={`${job.jobId}-${job.updatedAt}`}
-            job={job}
-            submitLabel="Save draft"
-            submittingLabel="Saving draft…"
-            externalFieldErrors={publishFieldErrors}
-            onDirtyChange={handleDirtyChange}
-            onSubmit={handleSaveDraft}
-          />
+          <fieldset disabled={publishJob.isPending || updateJob.isPending} aria-label="Draft details">
+            <JobForm
+              key={`${job.jobId}-${job.updatedAt}`}
+              job={job}
+              submitLabel="Save draft"
+              submittingLabel="Saving draft…"
+              externalFieldErrors={publishFieldErrors}
+              onDirtyChange={handleDirtyChange}
+              onSubmit={handleSaveDraft}
+            />
+          </fieldset>
         </>
       ) : (
         <div className="job-readonly">
