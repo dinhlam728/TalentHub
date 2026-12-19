@@ -3,6 +3,7 @@ package com.talenthub.application.service;
 import com.talenthub.application.persistence.ApplicationListItem;
 import com.talenthub.application.persistence.ApplicationStatusHistory;
 import com.talenthub.application.persistence.ApplicationStatusHistoryRepository;
+import com.talenthub.application.persistence.ApplicationWithJobTitle;
 import com.talenthub.application.persistence.JobApplication;
 import com.talenthub.application.persistence.JobApplicationRepository;
 import com.talenthub.application.persistence.JobApplication.Status;
@@ -56,14 +57,14 @@ public class ApplicationService {
 
     @Transactional(readOnly = true)
     public ApplicationDetail getForCandidate(long id, long candidateId) {
-        var application = applications.findByIdAndCandidateId(id, candidateId)
+        var application = applications.findDetailByIdAndCandidateId(id, candidateId)
                 .orElseThrow(() -> new ApiException(ErrorCode.APPLICATION_NOT_FOUND));
         return detail(application);
     }
 
     @Transactional(readOnly = true)
     public ApplicationDetail getForRecruiter(long id, long recruiterId) {
-        var application = applications.findByIdForRecruiter(id, recruiterId)
+        var application = applications.findDetailByIdForRecruiter(id, recruiterId)
                 .orElseThrow(() -> new ApiException(ErrorCode.APPLICATION_NOT_FOUND));
         return detail(application);
     }
@@ -95,11 +96,13 @@ public class ApplicationService {
         return application;
     }
 
-    private ApplicationDetail detail(JobApplication application) {
-        return new ApplicationDetail(application, history.findByApplicationIdOrderByChangedAtAscIdAsc(application.id()));
+    private ApplicationDetail detail(ApplicationWithJobTitle result) {
+        var application = result.application();
+        return new ApplicationDetail(application, result.jobTitle(),
+                history.findByApplicationIdOrderByChangedAtAscIdAsc(application.id()));
     }
 
-    public record ApplicationDetail(JobApplication application, List<ApplicationStatusHistory> history) {
+    public record ApplicationDetail(JobApplication application, String jobTitle, List<ApplicationStatusHistory> history) {
     }
 
     @Transactional

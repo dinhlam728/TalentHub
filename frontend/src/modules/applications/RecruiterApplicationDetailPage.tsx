@@ -58,7 +58,8 @@ function RecruiterApplicationDetail({ id, backTo }: { id: number; backTo: string
         <div>
           <h1 id="recruiter-application-heading">{application.profileSnapshot.fullName}</h1>
           <p className="page-subtitle mb-2">
-            Application #{application.id} · <Link to={`/recruiter/jobs/${application.jobId}`}>Job #{application.jobId}</Link>
+            Application #{application.id} ·{' '}
+            <Link to={`/recruiter/jobs/${application.jobId}`}>{application.jobTitle} (#{application.jobId})</Link>
             {' '}· Applied {formatDateTime(application.appliedAt)}
           </p>
           <Badge bg="secondary">{APPLICATION_STATUS_LABELS[application.status]}</Badge>

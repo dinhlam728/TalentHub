@@ -125,7 +125,12 @@ class ApplicationTransitionTests {
                 .andExpect(status().isUnauthorized());
         mvc.perform(post(WITHDRAW, fixture.application()).with(actor(fixture.recruiter(), "RECRUITER")))
                 .andExpect(status().isForbidden());
+        mvc.perform(post(WITHDRAW, fixture.application()).with(actor(fixture.recruiter(), "CANDIDATE")))
+                .andExpect(status().isForbidden());
         mvc.perform(patch(CHANGE, fixture.application()).with(actor(fixture.candidate(), "CANDIDATE"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"SCREENING\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(patch(CHANGE, fixture.application()).with(actor(fixture.candidate(), "RECRUITER"))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"SCREENING\"}"))
                 .andExpect(status().isForbidden());
 
@@ -170,6 +175,65 @@ class ApplicationTransitionTests {
             assertThat(currentStatus(fixture)).isEqualTo(finalStatus);
             assertThat(transitions(fixture, actor)).containsExactly("SCREENING->" + finalStatus);
             assertThat(historyCount(fixture)).isEqualTo(2);
+        } finally {
+            clean(fixture);
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void concurrentRecruiterHireAndRejectProduceOnlyOneTerminalEvent() throws Exception {
+        var fixture = fixture("INTERVIEW");
+        var start = new CyclicBarrier(2);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var hired = executor.submit(() -> {
+                start.await(10, TimeUnit.SECONDS);
+                return change(fixture, "HIRED").andReturn().getResponse().getStatus();
+            });
+            var rejected = executor.submit(() -> {
+                start.await(10, TimeUnit.SECONDS);
+                return change(fixture, "REJECTED").andReturn().getResponse().getStatus();
+            });
+            int hiredStatus = hired.get(15, TimeUnit.SECONDS);
+            int rejectedStatus = rejected.get(15, TimeUnit.SECONDS);
+            assertThat(new int[]{hiredStatus, rejectedStatus}).containsExactlyInAnyOrder(200, 409);
+            String finalStatus = hiredStatus == 200 ? "HIRED" : "REJECTED";
+            assertThat(currentStatus(fixture)).isEqualTo(finalStatus);
+            assertThat(transitions(fixture, fixture.recruiter())).containsExactly("INTERVIEW->" + finalStatus);
+            assertThat(historyCount(fixture)).isEqualTo(2);
+        } finally {
+            clean(fixture);
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void concurrentRecruiterScreeningAndRejectSerializeConsistently() throws Exception {
+        var fixture = fixture("APPLIED");
+        var start = new CyclicBarrier(2);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var screening = executor.submit(() -> {
+                start.await(10, TimeUnit.SECONDS);
+                return change(fixture, "SCREENING").andReturn().getResponse().getStatus();
+            });
+            var rejected = executor.submit(() -> {
+                start.await(10, TimeUnit.SECONDS);
+                return change(fixture, "REJECTED").andReturn().getResponse().getStatus();
+            });
+            int screeningStatus = screening.get(15, TimeUnit.SECONDS);
+            int rejectedStatus = rejected.get(15, TimeUnit.SECONDS);
+            assertThat(rejectedStatus).isEqualTo(200);
+            assertThat(screeningStatus).isIn(200, 409);
+            assertThat(currentStatus(fixture)).isEqualTo("REJECTED");
+            if (screeningStatus == 409) {
+                assertThat(transitions(fixture, fixture.recruiter())).containsExactly("APPLIED->REJECTED");
+                assertThat(historyCount(fixture)).isEqualTo(2);
+            } else {
+                // Row locking serialized SCREENING before REJECTED, both of which are valid transitions.
+                assertThat(transitions(fixture, fixture.recruiter()))
+                        .containsExactly("APPLIED->SCREENING", "SCREENING->REJECTED");
+                assertThat(historyCount(fixture)).isEqualTo(3);
+            }
         } finally {
             clean(fixture);
         }

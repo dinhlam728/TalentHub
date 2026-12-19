@@ -134,6 +134,7 @@ class ApplicationReadTests {
         long candidate = account("CANDIDATE");
         long recruiter = account("RECRUITER");
         long job = closedJob(recruiter);
+        String jobTitle = jdbc.queryForObject("SELECT title FROM jobs WHERE id = ?", String.class, job);
         long id = application(job, candidate, "INTERVIEW");
         long initial = event(id, candidate, null, "APPLIED", APPLIED_AT);
         long latest = event(id, recruiter, "SCREENING", "INTERVIEW", APPLIED_AT.plusMinutes(1));
@@ -143,7 +144,9 @@ class ApplicationReadTests {
             var reader = route.equals(MINE) ? actor(candidate, "CANDIDATE") : actor(recruiter, "RECRUITER");
             mvc.perform(get(route + "/{id}", id).with(reader))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(id))
-                    .andExpect(jsonPath("$.jobId").value(job)).andExpect(jsonPath("$.status").value("INTERVIEW"))
+                    .andExpect(jsonPath("$.jobId").value(job))
+                    .andExpect(jsonPath("$.jobTitle").value(jobTitle))
+                    .andExpect(jsonPath("$.status").value("INTERVIEW"))
                     .andExpect(jsonPath("$.profileSnapshot.fullName").value("Saved candidate"))
                     .andExpect(jsonPath("$.profileSnapshot.cvUrl").value("https://example.test/submitted.pdf"))
                     .andExpect(jsonPath("$.profileSnapshot.skills[0]").value("Java"))
