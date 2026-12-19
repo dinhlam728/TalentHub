@@ -1,6 +1,6 @@
+import { lazy, Suspense } from 'react'
 import { Alert, Badge, Button, Col, Row, Spinner } from 'react-bootstrap'
-import { Link, useParams } from 'react-router-dom'
-import { JobApplicationForm } from '../applications/JobApplicationForm'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import type { Account } from '../auth/authApi'
 import { getApiError } from '../../shared/api/client'
 import {
@@ -12,6 +12,10 @@ import {
 import { jobErrorMessage } from './recruiterJobsApi'
 import { usePublicJob } from './usePublicJobs'
 
+const JobApplicationForm = lazy(() =>
+  import('../applications/JobApplicationForm').then((module) => ({ default: module.JobApplicationForm })),
+)
+
 function parseJobId(raw: string | undefined) {
   if (!raw || !/^\d+$/.test(raw)) return null
   const parsed = Number(raw)
@@ -20,6 +24,8 @@ function parseJobId(raw: string | undefined) {
 
 export function PublicJobDetailPage({ account }: { account: Account | undefined }) {
   const { jobId: rawJobId } = useParams()
+  const { search } = useLocation()
+  const backTo = `/jobs${search}`
   const jobId = parseJobId(rawJobId)
   const jobQuery = usePublicJob(jobId)
 
@@ -28,7 +34,7 @@ export function PublicJobDetailPage({ account }: { account: Account | undefined 
       <section className="page-card">
         <h1>Job posting not found</h1>
         <p className="text-muted">The requested job ID is invalid.</p>
-        <Link className="btn btn-outline-primary" to="/jobs">Back to open jobs</Link>
+        <Link className="btn btn-outline-primary" to={backTo}>Back to open jobs</Link>
       </section>
     )
   }
@@ -54,7 +60,7 @@ export function PublicJobDetailPage({ account }: { account: Account | undefined 
             : jobErrorMessage(jobQuery.error, 'Could not load this job posting.')}
         </Alert>
         <div className="d-flex gap-2">
-          <Link className="btn btn-outline-primary" to="/jobs">Back to open jobs</Link>
+          <Link className="btn btn-outline-primary" to={backTo}>Back to open jobs</Link>
           {!isNotFound && (
             <Button variant="outline-dark" disabled={jobQuery.isFetching} onClick={() => void jobQuery.refetch()}>
               {jobQuery.isFetching ? 'Loading…' : 'Try again'}
@@ -86,7 +92,7 @@ export function PublicJobDetailPage({ account }: { account: Account | undefined 
             <span className="text-muted small">Job #{job.jobId}</span>
           </div>
         </div>
-        <Link className="btn btn-outline-secondary" to="/jobs">Back to open jobs</Link>
+        <Link className="btn btn-outline-secondary" to={backTo}>Back to open jobs</Link>
       </div>
 
       <Row className="g-3 mb-4">
@@ -138,7 +144,13 @@ export function PublicJobDetailPage({ account }: { account: Account | undefined 
             </div>
           </div>
         ) : account.role === 'CANDIDATE' ? (
-          <JobApplicationForm key={jobId} jobId={jobId} />
+          <Suspense fallback={
+            <div className="py-2 text-muted small" role="status">
+              <Spinner as="span" size="sm" className="me-2" aria-hidden="true" /> Loading application form…
+            </div>
+          }>
+            <JobApplicationForm key={jobId} jobId={jobId} />
+          </Suspense>
         ) : (
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>

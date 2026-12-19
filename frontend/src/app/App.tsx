@@ -1,19 +1,42 @@
+import { lazy } from 'react'
 import { Alert, Button, Container, Spinner } from 'react-bootstrap'
-import { Link, NavLink, Navigate, Outlet, Route, Routes } from 'react-router-dom'
-import { CandidateApplicationDetailPage } from '../modules/applications/CandidateApplicationDetailPage'
-import { CandidateApplicationsPage } from '../modules/applications/CandidateApplicationsPage'
-import { RecruiterApplicationDetailPage } from '../modules/applications/RecruiterApplicationDetailPage'
-import { RecruiterApplicationsPage } from '../modules/applications/RecruiterApplicationsPage'
-import { AuthForm } from '../modules/auth/AuthForm'
+import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import type { Account, Role } from '../modules/auth/authApi'
 import { useCurrentAccount } from '../modules/auth/useCurrentAccount'
-import { PublicJobDetailPage } from '../modules/jobs/PublicJobDetailPage'
 import { PublicJobsPage } from '../modules/jobs/PublicJobsPage'
-import { RecruiterJobCreatePage } from '../modules/jobs/RecruiterJobCreatePage'
-import { RecruiterJobDetailPage } from '../modules/jobs/RecruiterJobDetailPage'
-import { RecruiterJobsPage } from '../modules/jobs/RecruiterJobsPage'
-import { CandidateProfilePage } from '../modules/profile/CandidateProfilePage'
+import { PageBoundary } from './PageBoundary'
 import './App.css'
+
+const PublicJobDetailPage = lazy(() =>
+  import('../modules/jobs/PublicJobDetailPage').then((module) => ({ default: module.PublicJobDetailPage })),
+)
+const AuthForm = lazy(() =>
+  import('../modules/auth/AuthForm').then((module) => ({ default: module.AuthForm })),
+)
+const CandidateProfilePage = lazy(() =>
+  import('../modules/profile/CandidateProfilePage').then((module) => ({ default: module.CandidateProfilePage })),
+)
+const CandidateApplicationsPage = lazy(() =>
+  import('../modules/applications/CandidateApplicationsPage').then((module) => ({ default: module.CandidateApplicationsPage })),
+)
+const CandidateApplicationDetailPage = lazy(() =>
+  import('../modules/applications/CandidateApplicationDetailPage').then((module) => ({ default: module.CandidateApplicationDetailPage })),
+)
+const RecruiterJobsPage = lazy(() =>
+  import('../modules/jobs/RecruiterJobsPage').then((module) => ({ default: module.RecruiterJobsPage })),
+)
+const RecruiterJobCreatePage = lazy(() =>
+  import('../modules/jobs/RecruiterJobCreatePage').then((module) => ({ default: module.RecruiterJobCreatePage })),
+)
+const RecruiterJobDetailPage = lazy(() =>
+  import('../modules/jobs/RecruiterJobDetailPage').then((module) => ({ default: module.RecruiterJobDetailPage })),
+)
+const RecruiterApplicationsPage = lazy(() =>
+  import('../modules/applications/RecruiterApplicationsPage').then((module) => ({ default: module.RecruiterApplicationsPage })),
+)
+const RecruiterApplicationDetailPage = lazy(() =>
+  import('../modules/applications/RecruiterApplicationDetailPage').then((module) => ({ default: module.RecruiterApplicationDetailPage })),
+)
 
 const homePath: Record<Role, string> = {
   CANDIDATE: '/candidate',
@@ -41,6 +64,7 @@ function RequireRole({ account, role }: { account: Account | undefined; role: Ro
 }
 
 function App() {
+  const { pathname } = useLocation()
   const { accessToken, account, sessionRejected, signOut } = useCurrentAccount()
   const currentAccount = accessToken ? account.data : undefined
   const authRedirectPath = currentAccount ? homePath[currentAccount.role] : '/jobs'
@@ -109,40 +133,42 @@ function App() {
             </Button>
           </Alert>
         ) : (
-          <Routes>
-            <Route path="/" element={<Navigate to="/jobs" replace />} />
-            <Route path="/jobs" element={<PublicJobsPage />} />
-            <Route path="/jobs/:jobId" element={<PublicJobDetailPage account={currentAccount} />} />
-            <Route path="/login" element={currentAccount
-              ? <Navigate to={authRedirectPath} replace />
-              : <AuthForm key="login" mode="login" />} />
-            <Route path="/register" element={currentAccount
-              ? <Navigate to={authRedirectPath} replace />
-              : <AuthForm key="register" mode="register" />} />
+          <PageBoundary key={pathname}>
+            <Routes>
+              <Route path="/" element={<Navigate to="/jobs" replace />} />
+              <Route path="/jobs" element={<PublicJobsPage />} />
+              <Route path="/jobs/:jobId" element={<PublicJobDetailPage account={currentAccount} />} />
+              <Route path="/login" element={currentAccount
+                ? <Navigate to={authRedirectPath} replace />
+                : <AuthForm key="login" mode="login" />} />
+              <Route path="/register" element={currentAccount
+                ? <Navigate to={authRedirectPath} replace />
+                : <AuthForm key="register" mode="register" />} />
 
-            <Route element={<RequireRole account={currentAccount} role="CANDIDATE" />}>
-              <Route path="/candidate" element={currentAccount ? <CandidateHome account={currentAccount} /> : null} />
-              <Route path="/candidate/profile" element={<CandidateProfilePage />} />
-              <Route path="/candidate/applications" element={<CandidateApplicationsPage />} />
-              <Route path="/candidate/applications/:applicationId" element={<CandidateApplicationDetailPage />} />
-            </Route>
+              <Route element={<RequireRole account={currentAccount} role="CANDIDATE" />}>
+                <Route path="/candidate" element={currentAccount ? <CandidateHome account={currentAccount} /> : null} />
+                <Route path="/candidate/profile" element={<CandidateProfilePage />} />
+                <Route path="/candidate/applications" element={<CandidateApplicationsPage />} />
+                <Route path="/candidate/applications/:applicationId" element={<CandidateApplicationDetailPage />} />
+              </Route>
 
-            <Route element={<RequireRole account={currentAccount} role="RECRUITER" />}>
-              <Route path="/recruiter" element={<Navigate to="/recruiter/jobs" replace />} />
-              <Route path="/recruiter/jobs" element={<RecruiterJobsPage />} />
-              <Route path="/recruiter/jobs/new" element={<RecruiterJobCreatePage />} />
-              <Route path="/recruiter/jobs/:jobId" element={<RecruiterJobDetailPage />} />
-              <Route path="/recruiter/applications" element={<RecruiterApplicationsPage />} />
-              <Route path="/recruiter/applications/:applicationId" element={<RecruiterApplicationDetailPage />} />
-            </Route>
+              <Route element={<RequireRole account={currentAccount} role="RECRUITER" />}>
+                <Route path="/recruiter" element={<Navigate to="/recruiter/jobs" replace />} />
+                <Route path="/recruiter/jobs" element={<RecruiterJobsPage />} />
+                <Route path="/recruiter/jobs/new" element={<RecruiterJobCreatePage />} />
+                <Route path="/recruiter/jobs/:jobId" element={<RecruiterJobDetailPage />} />
+                <Route path="/recruiter/applications" element={<RecruiterApplicationsPage />} />
+                <Route path="/recruiter/applications/:applicationId" element={<RecruiterApplicationDetailPage />} />
+              </Route>
 
-            <Route path="*" element={
-              <section className="workspace-card">
-                <h1>Page not found</h1>
-                <Link to="/jobs">Back to open jobs</Link>
-              </section>
-            } />
-          </Routes>
+              <Route path="*" element={
+                <section className="workspace-card">
+                  <h1>Page not found</h1>
+                  <Link to="/jobs">Back to open jobs</Link>
+                </section>
+              } />
+            </Routes>
+          </PageBoundary>
         )}
       </Container>
     </div>

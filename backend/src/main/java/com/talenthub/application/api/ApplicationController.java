@@ -121,6 +121,9 @@ class ApplicationController {
     }
 
     record SubmitRequest(@NotBlank @Size(max = 2048) String cvUrl) {
+        SubmitRequest {
+            cvUrl = cvUrl == null || cvUrl.isBlank() ? null : cvUrl.strip();
+        }
     }
 
     record UpdateStatusRequest(@NotBlank String status) {
@@ -154,7 +157,7 @@ class ApplicationController {
         }
     }
 
-    record ApplicationDetailResponse(Long id, long jobId, Status status, Instant appliedAt,
+    record ApplicationDetailResponse(Long id, long jobId, String jobTitle, Status status, Instant appliedAt,
                                      ProfileSnapshot profileSnapshot, List<HistoryResponse> history) {
         static ApplicationDetailResponse from(ApplicationDetail result) {
             var application = result.application();
@@ -162,8 +165,8 @@ class ApplicationController {
                     .map(event -> new HistoryResponse(event.id(), event.actorId(), event.oldStatus(),
                             event.newStatus(), event.changedAt()))
                     .toList();
-            return new ApplicationDetailResponse(application.id(), application.jobId(), application.status(),
-                    application.appliedAt(), application.profileSnapshot(), events);
+            return new ApplicationDetailResponse(application.id(), application.jobId(), result.jobTitle(),
+                    application.status(), application.appliedAt(), application.profileSnapshot(), events);
         }
     }
 

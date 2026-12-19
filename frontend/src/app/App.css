@@ -102,6 +102,7 @@
   font-size: clamp(1.4rem, 3vw, 1.85rem);
   font-weight: 700;
   letter-spacing: -.03em;
+  overflow-wrap: anywhere;
 }
 
 .page-subtitle,
@@ -112,6 +113,7 @@
 
 .page-header .page-subtitle {
   margin-bottom: 0;
+  overflow-wrap: anywhere;
 }
 
 .auth-card .form-label,
@@ -174,6 +176,7 @@
 
 .detail-prose {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   margin-bottom: 0;
   color: #1e293b;
 }
@@ -200,6 +203,7 @@
 .job-list-title {
   font-size: 1.15rem;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .apply-callout {

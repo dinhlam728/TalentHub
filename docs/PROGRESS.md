@@ -1,17 +1,17 @@
 # TalentHub - Progress and handoff
 
-## Trạng thái hiện tại (2026-12-18)
+## Trạng thái hiện tại (2026-12-19)
 
-TalentHub v0.1 đã hoàn tất phạm vi cốt lõi và có trên `main` tại `49af7c0` sau [PR #19](https://github.com/dinhlam728/TalentHub/pull/19). Bản này gồm bốn module backend, migration V1–V4 và các màn hình cho Guest, Candidate và Recruiter theo [PROJECT_SCOPE.md](PROJECT_SCOPE.md).
+TalentHub v0.1.0 đã chốt trên `main` tại `d4a750c` (tag `v0.1.0`). Nhánh làm việc hiện tại `feature/v0.1-review-fixes` (tách từ `v0.1.0`) đã hoàn tất toàn bộ 14 hạng mục khắc phục sau review (`R01–R11c`), gồm sửa lỗi cache/auth/pagination/UI, tách code-splitting bundle, bổ sung `jobTitle` ở API chi tiết đơn, bộ test Vitest + CI và 8 test hồi quy biên ở backend. Xem báo cáo chi tiết cho Codex tại [V0.1_REVIEW_REPORT.md](V0.1_REVIEW_REPORT.md).
 
-Hai check [Backend tests](https://github.com/dinhlam728/TalentHub/actions/runs/50285557635/job/155102463831) và [Frontend lint and build](https://github.com/dinhlam728/TalentHub/actions/runs/50285557635/job/155102463509) đều đạt trên PR #19. Nghiệm thu trước merge trên `5051b49` đạt 45/45 test backend và 7/7 nhóm kiểm thử Chrome kết hợp đối chiếu API và MySQL. Từ commit nghiệm thu đến `49af7c0`, Git chỉ ghi nhận thay đổi trong `docs/PROGRESS.md`.
+Sau khi rà soát độc lập ba commit đến `2e83e21`, đã sửa thêm **F01–F04**, tích hợp bộ test trình duyệt **Playwright** vào CI (`.github/workflows/ci.yml`), và push lên nhánh `feature/v0.1-review-fixes` (chưa merge). Kiểm tra đạt **53/53 test backend**, **15/15 Vitest**, **4/4 Playwright** với API giả lập và **7/7 nhóm E2E** với backend JAR và MySQL tạm. Lint và build đạt. Entry JS hiện là **398,10 kB** (gzip **128,15 kB**), không có cảnh báo chunk > 500 kB.
 
 | Hạng mục | Trạng thái |
 |---|---|
 | Backend | Maven 3.10.2, JDK 25.0.1 và Spring Boot 4.2.0 chạy được. Shell mặc định vẫn trỏ JDK 21 nên phiên kiểm tra đặt `JAVA_HOME` và `PATH` riêng. |
 | Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Các màn hình v0.1 đã vào `main`. Lint và build chạy với Node.js 22.13.0. |
 | MySQL và môi trường | MySQL 8.0.45, mặc định `localhost:3306/talenthub`. Spring đọc `backend/.env` khi chạy trong `backend/`. Kết nối bằng JDBC và `SELECT 1` thành công. |
-| Git và ignore | Commit merge v0.1 trên `main` là `49af7c0`. Commit này có cùng nội dung với `dev` tại `56a2c8c` sau PR #18. `backend/.env` được ignore. |
+| Git và ignore | Tag `v0.1.0` trỏ `d4a750c` trên `main` (PR #20); `origin/dev` đang ở `56a2c8c` (thiếu commit chốt docs `3e15194`). Nhánh khắc phục `feature/v0.1-review-fixes` tách từ `v0.1.0` và đã push lên `origin`. `backend/.env` được ignore. |
 | Theo dõi mã nguồn | `backend/` và `frontend/` đều có trên GitHub, gồm Maven Wrapper, npm lockfile và `backend/.env.example`. Các thư mục build và `node_modules/` được ignore. |
 | Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md), [API contract](API_CONTRACT.md) và 4 tài liệu schema vật lý trong `docs/`. |
 | ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md), [candidate profile](CANDIDATE_PROFILE_SCHEMA.md), [application management](APPLICATION_MANAGEMENT_SCHEMA.md) đã duyệt và kiểm chứng migration V1–V4 trên MySQL tạm. |
@@ -24,7 +24,9 @@ Hai check [Backend tests](https://github.com/dinhlam728/TalentHub/actions/runs/5
 
 Mốc v0.1 đã chốt. Khi bắt đầu phiên bản tiếp theo, xác định phạm vi mới dựa trên [PROJECT_SCOPE.md](PROJECT_SCOPE.md).
 
-- [ ] Tối ưu JavaScript tải ở lần mở đầu tiên. Bundle v0.1 là 590,60 kB sau minify và 181,81 kB khi gzip. Vite cảnh báo trên ngưỡng 500 kB trước gzip. Đo thời gian tải trên cấu hình di động, thử tải theo route cho khu vực Recruiter rồi so sánh kết quả trước và sau. Chưa đo ảnh hưởng thực tế trên mạng di động.
+- [x] Tách bundle theo trang (`R10`) và kiểm tra phục hồi khi tải trang lỗi (`F03`). Chưa đo thời gian tải trên mạng di động giả lập.
+- [x] Sửa F01–F04, thêm Playwright và tích hợp vào CI trên nhánh `feature/v0.1-review-fixes`.
+- [ ] Mở PR từ `feature/v0.1-review-fixes` vào `dev` (chưa merge) và kiểm tra kết quả các check CI trước khi xét PR từ `dev` vào `main`.
 - [ ] Ghi chú nội bộ của Recruiter là mục tùy chọn còn hoãn.
 
 ## Quyết định và ràng buộc
@@ -35,6 +37,46 @@ Mốc v0.1 đã chốt. Khi bắt đầu phiên bản tiếp theo, xác định 
 - Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
 
 ## Session log
+### 2026-12-19 - Sửa F01–F04 sau rà soát độc lập
+
+- `frontend/src/modules/jobs/RecruiterJobDetailPage.tsx` giữ cảnh báo lưu thất bại khi `409 INVALID_JOB_STATE` khiến form nháp bị gỡ. Lỗi validation thông thường vẫn do form xử lý. Khóa các trường và nút lưu khi đang lưu hoặc đăng tin, chặn đăng trong lúc lưu và xóa lỗi đăng cũ khi bắt đầu sửa.
+- `frontend/src/app/App.tsx` và `PageBoundary.tsx` giữ thanh điều hướng, hiển thị nút tải lại khi trang lỗi và đặt lại trạng thái lỗi khi đổi đường dẫn. `App.css` cho phép tiêu đề tin trong phần phụ xuống dòng ở màn hình nhỏ.
+- Bổ sung `@playwright/test` trong `frontend/package.json` và lockfile, `frontend/playwright.config.ts` (dùng Chromium cố định khi `CI=true`, giữ Chrome cài sẵn ở local, bật `forbidOnly` trên CI), `frontend/tests/review-fixes.browser.ts` và bỏ qua `test-results/` trong `frontend/.gitignore`. Đã tích hợp hai bước `npx playwright install --with-deps chromium` và `npx playwright test` vào job `frontend` trong `.github/workflows/ci.yml`.
+- Backend chạy `./mvnw.cmd -o -B -ntp clean verify` với JDK 25, MySQL 8.0 tạm, Flyway V1–V4. Đạt 53/53, không lỗi hoặc bỏ qua. Không sửa backend, schema hay API.
+- Frontend chạy lại `npm.cmd run lint`, `npm.cmd test` (15/15) và `npm.cmd run test:browser` (build đạt `398,10 kB` / `128,15 kB` gzip, 4/4 Playwright pass). Đã kiểm tra xung đột lưu, phản hồi đăng chậm, tải lại sau lỗi 404 của chunk và tiêu đề 100 ký tự liền ở 360 px.
+- Chạy riêng kịch bản E2E tạm bằng Playwright với Chrome headless, Vite preview, JAR vừa build và MySQL 8.0 mới. Đạt 7/7 nhóm gồm quản lý tin, tìm kiếm và phân trang, tài khoản và hồ sơ, snapshot và rút đơn, lọc và xử lý đơn, quyền sở hữu và đổi phiên, xung đột lưu thật và kiểm tra 360 px. Không có ngoại lệ JavaScript chưa xử lý. SQL xác nhận 4 đơn, 9 sự kiện, không trùng cặp ứng viên–tin hoặc sai người thực hiện. Kịch bản toàn luồng này không nằm trong bộ 4 test giả lập.
+- Ôn tập cách chọn component giữ thông báo khi form bị gỡ, dùng `fieldset disabled` để tránh chỉnh sửa khi đang gửi, phân biệt trạng thái chờ của `Suspense` với lỗi render do Error Boundary xử lý, và tách browser channel giữa CI (`chromium`) với local (`chrome`).
+- Đã commit và push nhánh `feature/v0.1-review-fixes` (chưa merge, giữ nguyên tag `v0.1.0`). Tiếp theo là mở PR vào `dev` và theo dõi các check CI.
+
+### 2026-12-19 - Khắc phục toàn bộ hạng mục review v0.1.0 (R01–R11c)
+
+- Tách nhánh `feature/v0.1-review-fixes` từ tag `v0.1.0` (`d4a750c`, giữ nguyên tag và chưa commit/push).
+- **Backend (`R06, R08a, R09, R11b`)**:
+  - `ApplicationController.SubmitRequest`: chuẩn hóa `cvUrl` bằng `strip()` (chuỗi trắng thành `null` để `@NotBlank` trả `400 VALIDATION_ERROR`).
+  - `ErrorCode` & `GlobalExceptionHandler`: thêm `UNSUPPORTED_MEDIA_TYPE` (`415`) cho `HttpMediaTypeNotSupportedException`.
+  - `Skill`: bổ sung `equals`/`hashCode` an toàn với Hibernate proxy (`Hibernate.getClass` + `id != null`).
+  - `JobApplicationRepository`, `ApplicationWithJobTitle`, `ApplicationService`, `ApplicationController` và `docs/API_CONTRACT.md`: bổ sung `jobTitle` cho `GET /me/applications/{id}` và `GET /recruiter/applications/{id}` qua `JOIN Job` trong cùng truy vấn (không phát sinh truy vấn phụ, vẫn đọc được sau khi tin đóng).
+  - Thêm 8 test hồi quy biên ở `ApplicationSubmissionTests`, `ApplicationReadTests`, `TalenthubApplicationTests`, `RecruiterProvisioningTests`, `ApplicationTransitionTests`, `JobManagementTests`, `CandidateProfileTests` (gồm trim `cvUrl`, `415`, `RecruiterProvisioning`, forged JWT role claim, cạnh tranh `HIRED` vs `REJECTED`, `SCREENING` vs `REJECTED`, `close`+`close`, `edit`+`publish`, và `/skills?page=2147483647`). Lưu ý: `SCREENING` + `REJECTED` đồng thời trên `APPLIED` khi khóa hàng tuần tự hóa `SCREENING` trước sẽ cho hai mã `200` hợp lệ (`APPLIED→SCREENING→REJECTED`), nên test kiểm tra cả hai nhánh hợp lệ này và thêm test `HIRED` vs `REJECTED` từ `INTERVIEW` cho kết quả chắc chắn `200`/`409` với đúng 1 sự kiện mới.
+- **Frontend (`R01–R05, R07, R08b, R10, R11a–R11c`)**:
+  - `useRecruiterJobs.ts`: đưa session `revision` vào `recruiterJobKeys`, đặt `retry: false` cho list, chặn ghi cache từ mutation cũ sau khi đổi phiên (`cancelQueries` + kiểm tra `revision`), và invalidate khi gặp `INVALID_JOB_STATE`/`JOB_NOT_FOUND`.
+  - `shared/api/client.ts`: không gắn `Authorization: Bearer` cho `GET /jobs` và `GET /jobs/{jobId}` (vẫn gắn cho `POST /jobs/{jobId}/applications`, `/me*`, `/skills`, `/recruiter/*`).
+  - `shared/pagination/pageParam.ts` & `usePublicJobs.ts`: kẹp `page * size > 2_147_483_647` hoặc chuỗi sai về `0` dùng chung cho Public Jobs, Recruiter Jobs, Applications, Skills; tắt retry ở `usePublicJobs`.
+  - `RecruiterJobDetailPage.tsx` & `RecruiterJobsPage.tsx`: tách component trong có `key={jobId}`, ẩn `View applications` ở tin `DRAFT`, xóa `publishFieldErrors` khi nháp chuyển sang dirty, và khóa modal đóng tin lúc đang gửi request.
+  - `PublicJobsPage.tsx`, `PublicJobDetailPage.tsx`, `App.css`: đồng bộ `q`/`location` khi đổi dropdown lọc/sort (`R05`), giữ query lọc/trang khi quay lại từ chi tiết (`R11a`), thêm `overflow-wrap: anywhere` chống tràn ngang màn hình nhỏ (`R07`).
+  - `ApplicationDetail`, `CandidateApplicationDetailPage.tsx`, `RecruiterApplicationDetailPage.tsx`: hiển thị `jobTitle` từ API chi tiết (`R11b`).
+  - Tách `shared/validation/isValidWebUrl.ts` không phụ thuộc `zod`, dùng `React.lazy` + `<Suspense>` trong `App.tsx` và `PublicJobDetailPage.tsx` (`R10`), xóa 5 asset scaffold chưa dùng (`R11c`).
+  - Cài `vitest@5.1.2`, thêm 4 file test (`client.test.ts`, `webUrl.test.ts`, `pageParam.test.ts`, `session.test.ts`) và bổ sung bước `npm test` vào `.github/workflows/ci.yml` (`R08b`).
+- **Kiểm chứng thực tế**:
+  - Backend: `./mvnw.cmd -o -B -ntp verify` (JDK 25.0.1, MySQL 8.0.45 tạm) — **53/53 tests pass, 0 failures, 0 errors, 0 skipped**, build JAR thành công.
+  - Frontend: `npm.cmd run lint` (pass), `npm.cmd test` (**4/4 files, 15/15 tests pass**), `npm.cmd run build` (Node.js 22.13.0, pass). Entry JS: **590,60 kB → 397,66 kB** minified (**-32,7%**), **181,81 kB → 128,03 kB** gzip (**-29,6%**); `schemas-*.js` (127,07 kB / 38,25 kB gzip) không tải ở `/jobs`.
+  - Trình duyệt (Vite preview bản build `127.0.0.1:4173` + backend JAR `127.0.0.1:8080` + MySQL 8.0 tạm): **7/7 nhóm kiểm thử pass, 0 console error**, gồm kiểm tra chỉ tải 1 JS chunk trên `/jobs`, kẹp `?page=214748365`, lọc kết hợp keyword+dropdown, giữ filter/page khi quay lại, 360 px không tràn ngang, nộp CV có khoảng trắng đầu/cuối (đối chiếu DB xác nhận đã trim), ẩn `View applications` trên `DRAFT`, reset lỗi khi đổi `jobId`, modal đóng tin, và hiển thị `jobTitle` trên cả hai trang chi tiết đơn. Đã dừng tiến trình tạm và xóa container + volume MySQL tạm.
+- **Lưu ý / hạn chế**: Chưa đo hiệu năng tải trên mạng di động giả lập; kiểm tra 360 px dùng `boundingBox()` + ảnh chụp vì sandbox trình duyệt tắt `page.evaluate`. Ghi nhận thêm ngoài phạm vi: ví dụ PowerShell tạo `JWT_SECRET` ở `docs/API_CONTRACT.md` dòng 62 (`[RandomNumberGenerator]::GetBytes(32)`) chỉ chạy trên PowerShell 7+/.NET 6+, lỗi trên Windows PowerShell 5.1.
+- **Điểm ôn tập**:
+  - Khóa ghi `PESSIMISTIC_WRITE` tuần tự hóa hai giao dịch hợp lệ liên tiếp (`APPLIED → SCREENING → REJECTED`) khác với hai chuyển trạng thái loại trừ lẫn nhau (`HIRED` vs `REJECTED`).
+  - Tách hàm thuần không phụ thuộc thư viện lớn (`isValidWebUrl` tách khỏi `zod`) giúp code-splitting ở mức route thực sự cắt được dependency khỏi bundle đầu vào.
+  - Gắn `revision` phiên vào cả query key lẫn guard trong `onSuccess`/`onSettled` ngăn mutation đang bay ghi đè cache của tài khoản mới.
+  - Dùng custom Axios `adapter` trong Vitest kiểm thử trực tiếp request/response interceptor mà không cần mock toàn bộ module hay dựng HTTP server.
+
 ### 2026-12-18 - Chốt TalentHub v0.1 trên main
 
 - GitHub xác nhận PR #19 đã merge tại `49af7c0`. Đồng bộ `main` local đến đúng commit bằng fast-forward. Đối chiếu toàn bộ nội dung của `origin/main` và `origin/dev` tại `56a2c8c` cho kết quả giống nhau. So với `5051b49` đã nghiệm thu, chỉ `docs/PROGRESS.md` thay đổi.

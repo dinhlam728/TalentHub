@@ -1,3 +1,5 @@
+import { parsePageParam } from '../../shared/pagination/pageParam'
+
 export type ApplicationStatus = 'APPLIED' | 'SCREENING' | 'INTERVIEW' | 'HIRED' | 'REJECTED' | 'WITHDRAWN'
 
 export interface ApplicationSummary {
@@ -37,6 +39,7 @@ export interface ApplicationHistoryEvent {
 }
 
 export interface ApplicationDetail extends ApplicationSummary {
+  jobTitle: string
   profileSnapshot: ProfileSnapshot
   history: ApplicationHistoryEvent[]
 }
@@ -64,9 +67,7 @@ export const RECRUITER_TRANSITIONS: Record<ApplicationStatus, readonly Recruiter
 export const APPLICATIONS_PAGE_SIZE = 10
 
 export function parseApplicationPage(raw: string | null) {
-  if (!raw || !/^\d+$/.test(raw)) return 0
-  const page = Number(raw)
-  return page * APPLICATIONS_PAGE_SIZE <= 2_147_483_647 ? page : 0
+  return parsePageParam(raw, APPLICATIONS_PAGE_SIZE)
 }
 
 export function parsePositiveId(raw: string | null | undefined) {

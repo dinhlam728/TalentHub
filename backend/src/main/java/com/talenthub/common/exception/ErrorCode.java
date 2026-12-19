@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "A valid JSON request body is required."),
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Request validation failed."),
+    UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Use application/json for the request body."),
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Email or password is incorrect."),
     INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "Access token does not identify an account."),
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "A valid access token is required."),

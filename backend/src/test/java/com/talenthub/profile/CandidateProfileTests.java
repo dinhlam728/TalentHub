@@ -156,6 +156,10 @@ class CandidateProfileTests {
                 .andExpect(jsonPath("$.page").value(1));
         mvc.perform(get(SKILLS).with(candidate).param("size", "101"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.size").exists());
+        mvc.perform(get(SKILLS).with(candidate).param("page", "2147483647"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.fieldErrors.page").exists());
     }
 
     @Test

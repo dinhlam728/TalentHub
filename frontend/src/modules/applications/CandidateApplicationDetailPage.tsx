@@ -47,8 +47,10 @@ function ApplicationDetail({ id, backTo }: { id: number; backTo: string }) {
     <section className="page-card" aria-labelledby="application-heading">
       <div className="page-header">
         <div>
-          <h1 id="application-heading">Application #{application.id}</h1>
-          <p className="page-subtitle mb-2">Job #{application.jobId} · Applied {formatDateTime(application.appliedAt)}</p>
+          <h1 id="application-heading">{application.jobTitle}</h1>
+          <p className="page-subtitle mb-2">
+            Application #{application.id} · Job #{application.jobId} · Applied {formatDateTime(application.appliedAt)}
+          </p>
           <Badge bg="secondary">{APPLICATION_STATUS_LABELS[application.status]}</Badge>
         </div>
         <Link className="btn btn-outline-secondary" to={backTo}>Back to applications</Link>
