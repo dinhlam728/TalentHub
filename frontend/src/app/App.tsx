@@ -1,41 +1,41 @@
 import { lazy } from 'react'
 import { Alert, Button, Container, Spinner } from 'react-bootstrap'
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import type { Account, Role } from '../modules/auth/authApi'
-import { useCurrentAccount } from '../modules/auth/useCurrentAccount'
-import { PublicJobsPage } from '../modules/jobs/PublicJobsPage'
+import { useCurrentAccount } from '../modules/auth/hooks/useCurrentAccount'
+import type { Account, Role } from '../modules/auth/types/authTypes'
+import { PublicJobsPage } from '../modules/jobs/pages/PublicJobsPage'
 import { PageBoundary } from './PageBoundary'
 import './App.css'
 
 const PublicJobDetailPage = lazy(() =>
-  import('../modules/jobs/PublicJobDetailPage').then((module) => ({ default: module.PublicJobDetailPage })),
+  import('../modules/jobs/pages/PublicJobDetailPage').then((module) => ({ default: module.PublicJobDetailPage })),
 )
 const AuthForm = lazy(() =>
-  import('../modules/auth/AuthForm').then((module) => ({ default: module.AuthForm })),
+  import('../modules/auth/components/AuthForm').then((module) => ({ default: module.AuthForm })),
 )
 const CandidateProfilePage = lazy(() =>
-  import('../modules/profile/CandidateProfilePage').then((module) => ({ default: module.CandidateProfilePage })),
+  import('../modules/profile/pages/CandidateProfilePage').then((module) => ({ default: module.CandidateProfilePage })),
 )
 const CandidateApplicationsPage = lazy(() =>
-  import('../modules/applications/CandidateApplicationsPage').then((module) => ({ default: module.CandidateApplicationsPage })),
+  import('../modules/applications/pages/CandidateApplicationsPage').then((module) => ({ default: module.CandidateApplicationsPage })),
 )
 const CandidateApplicationDetailPage = lazy(() =>
-  import('../modules/applications/CandidateApplicationDetailPage').then((module) => ({ default: module.CandidateApplicationDetailPage })),
+  import('../modules/applications/pages/CandidateApplicationDetailPage').then((module) => ({ default: module.CandidateApplicationDetailPage })),
 )
 const RecruiterJobsPage = lazy(() =>
-  import('../modules/jobs/RecruiterJobsPage').then((module) => ({ default: module.RecruiterJobsPage })),
+  import('../modules/jobs/pages/RecruiterJobsPage').then((module) => ({ default: module.RecruiterJobsPage })),
 )
 const RecruiterJobCreatePage = lazy(() =>
-  import('../modules/jobs/RecruiterJobCreatePage').then((module) => ({ default: module.RecruiterJobCreatePage })),
+  import('../modules/jobs/pages/RecruiterJobCreatePage').then((module) => ({ default: module.RecruiterJobCreatePage })),
 )
 const RecruiterJobDetailPage = lazy(() =>
-  import('../modules/jobs/RecruiterJobDetailPage').then((module) => ({ default: module.RecruiterJobDetailPage })),
+  import('../modules/jobs/pages/RecruiterJobDetailPage').then((module) => ({ default: module.RecruiterJobDetailPage })),
 )
 const RecruiterApplicationsPage = lazy(() =>
-  import('../modules/applications/RecruiterApplicationsPage').then((module) => ({ default: module.RecruiterApplicationsPage })),
+  import('../modules/applications/pages/RecruiterApplicationsPage').then((module) => ({ default: module.RecruiterApplicationsPage })),
 )
 const RecruiterApplicationDetailPage = lazy(() =>
-  import('../modules/applications/RecruiterApplicationDetailPage').then((module) => ({ default: module.RecruiterApplicationDetailPage })),
+  import('../modules/applications/pages/RecruiterApplicationDetailPage').then((module) => ({ default: module.RecruiterApplicationDetailPage })),
 )
 
 const homePath: Record<Role, string> = {
