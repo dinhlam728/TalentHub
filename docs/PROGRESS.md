@@ -1,17 +1,19 @@
 # TalentHub - Progress and handoff
 
-## Trạng thái hiện tại (2026-12-19)
+## Trạng thái hiện tại (2026-12-26)
 
-TalentHub v0.1.0 đã chốt trên `main` tại `d4a750c` (tag `v0.1.0`). Nhánh làm việc hiện tại `feature/v0.1-review-fixes` (tách từ `v0.1.0`) đã hoàn tất toàn bộ 14 hạng mục khắc phục sau review (`R01–R11c`), gồm sửa lỗi cache/auth/pagination/UI, tách code-splitting bundle, bổ sung `jobTitle` ở API chi tiết đơn, bộ test Vitest + CI và 8 test hồi quy biên ở backend. Xem báo cáo chi tiết cho Codex tại [V0.1_REVIEW_REPORT.md](V0.1_REVIEW_REPORT.md).
+Đã review và tách ba giai đoạn refactor thành các commit riêng trên `dev`: backend `a0f84f4`, module frontend `1a6233e` và cấu trúc ứng dụng React `9ff24ec`. Đạt **53/53 test backend**, lint, build, **15/15 Vitest**, **8/8 Playwright** dùng API giả lập và **9/9 nhóm tích hợp** trên Chrome với Spring Boot và MySQL thật. Kiểm tra bổ sung xử lý phiên bị từ chối cũng đạt.
 
-Sau khi rà soát độc lập ba commit đến `2e83e21`, đã sửa thêm **F01–F04**, tích hợp bộ test trình duyệt **Playwright** vào CI (`.github/workflows/ci.yml`), và push lên nhánh `feature/v0.1-review-fixes` (chưa merge). Kiểm tra đạt **53/53 test backend**, **15/15 Vitest**, **4/4 Playwright** với API giả lập và **7/7 nhóm E2E** với backend JAR và MySQL tạm. Lint và build đạt. Entry JS hiện là **398,10 kB** (gzip **128,15 kB**), không có cảnh báo chunk > 500 kB.
+TalentHub **v0.1.1** đã phát hành và chốt trên `main` tại `f37071a` (annotated tag `v0.1.1`, `cfae9ef`), đồng bộ nội dung 100% với `dev` tại `e82bfb8` sau PR #21 (`feature/v0.1-review-fixes → dev`) và PR #22 (`dev → main`). Bản phát hành bao gồm toàn bộ 4 module backend + migration V1–V4, đầy đủ màn hình Guest/Candidate/Recruiter, 14 hạng mục khắc phục sau review (`R01–R11c`), 4 sửa đổi rà soát độc lập (`F01–F04`) và CI tích hợp đủ Maven, ESLint, Vitest, Vite build và Playwright Chromium. Xem chi tiết tại [V0.1_REVIEW_REPORT.md](V0.1_REVIEW_REPORT.md).
+
+Kết quả kiểm chứng mốc `v0.1.1`: **53/53 test backend** (JDK 25.0.1, MySQL 8.0), **15/15 Vitest**, **4/4 Playwright**, `eslint`, `tsc -b && vite build` (entry JS **398,10 kB** / gzip **128,15 kB**, không cảnh báo > 500 kB), và CI PR #21 đạt xanh trước khi merge. Tag `v0.1.0` (`d4a750c`) được giữ nguyên làm mốc phát hành đầu tiên.
 
 | Hạng mục | Trạng thái |
 |---|---|
 | Backend | Maven 3.10.2, JDK 25.0.1 và Spring Boot 4.2.0 chạy được. Shell mặc định vẫn trỏ JDK 21 nên phiên kiểm tra đặt `JAVA_HOME` và `PATH` riêng. |
-| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Các màn hình v0.1 đã vào `main`. Lint và build chạy với Node.js 22.13.0. |
+| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Toàn bộ màn hình v0.1.1, code-splitting (`398,10 kB` / `128,15 kB` gzip), Vitest (15 test) và Playwright (4 test) đã vào `main` và chạy trên CI với Node.js 22. |
 | MySQL và môi trường | MySQL 8.0.45, mặc định `localhost:3306/talenthub`. Spring đọc `backend/.env` khi chạy trong `backend/`. Kết nối bằng JDBC và `SELECT 1` thành công. |
-| Git và ignore | Tag `v0.1.0` trỏ `d4a750c` trên `main` (PR #20); `origin/dev` đang ở `56a2c8c` (thiếu commit chốt docs `3e15194`). Nhánh khắc phục `feature/v0.1-review-fixes` tách từ `v0.1.0` và đã push lên `origin`. `backend/.env` được ignore. |
+| Git và ignore | Tag `v0.1.0` (`d4a750c`) và annotated tag `v0.1.1` (`f37071a`, PR #22) đã push lên `origin`. `main` (`f37071a`) và `dev` (`e82bfb8`, PR #21) khớp nội dung hoàn toàn cả local lẫn `origin`. `backend/.env` được ignore. |
 | Theo dõi mã nguồn | `backend/` và `frontend/` đều có trên GitHub, gồm Maven Wrapper, npm lockfile và `backend/.env.example`. Các thư mục build và `node_modules/` được ignore. |
 | Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md), [API contract](API_CONTRACT.md) và 4 tài liệu schema vật lý trong `docs/`. |
 | ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md), [candidate profile](CANDIDATE_PROFILE_SCHEMA.md), [application management](APPLICATION_MANAGEMENT_SCHEMA.md) đã duyệt và kiểm chứng migration V1–V4 trên MySQL tạm. |
@@ -22,21 +24,68 @@ Sau khi rà soát độc lập ba commit đến `2e83e21`, đã sửa thêm **F0
 
 ## Việc tiếp theo
 
-Mốc v0.1 đã chốt. Khi bắt đầu phiên bản tiếp theo, xác định phạm vi mới dựa trên [PROJECT_SCOPE.md](PROJECT_SCOPE.md).
+Mốc **v0.1.1** đã hoàn tất và chốt phát hành. Developer chọn **Hướng 1**: tạm dừng phát triển tính năng mới trên TalentHub ở mốc `v0.1.1` để bảo vệ quỹ thời gian cho WareMap và TicketFlow, và thực hiện ôn tập tổng hợp kiến thức SBA301 dựa trên mã nguồn v0.1.1.
 
 - [x] Tách bundle theo trang (`R10`) và kiểm tra phục hồi khi tải trang lỗi (`F03`). Chưa đo thời gian tải trên mạng di động giả lập.
-- [x] Sửa F01–F04, thêm Playwright và tích hợp vào CI trên nhánh `feature/v0.1-review-fixes`.
-- [ ] Mở PR từ `feature/v0.1-review-fixes` vào `dev` (chưa merge) và kiểm tra kết quả các check CI trước khi xét PR từ `dev` vào `main`.
-- [ ] Ghi chú nội bộ của Recruiter là mục tùy chọn còn hoãn.
+- [x] Sửa `R01–R11c` và `F01–F04`, tích hợp Vitest + Playwright vào CI, merge PR #21 (`dev`) và PR #22 (`main`), gắn và push annotated tag `v0.1.1`.
+- [x] Giai đoạn 1 — Tổ chức lại package backend theo module và phân lớp, kiểm tra 21 endpoint và chạy lại bộ test backend.
+- [x] Giai đoạn 2 — Chia bốn module frontend theo trách nhiệm và kiểm tra lại lint, build, Vitest, Playwright.
+- [x] Giai đoạn 3 — Tách router, layout, providers và route guards. Bổ sung bốn test Playwright về điều hướng và phiên đăng nhập.
+- [x] Review ba giai đoạn và kiểm tra tích hợp bản build frontend với backend thật trên MySQL tạm.
+- [ ] Developer review PR từ `dev` vào `main` và đối chiếu kết quả CI trước khi merge.
+- [ ] Ôn tập tổng hợp kiến thức SBA301 & kiến trúc TalentHub v0.1.1 (JWT/RBAC, JPA Specification, `@MapsId`/`@ManyToMany`, Pessimistic Lock + `UNIQUE`, TanStack Query + Zustand + RHF/Zod, code-splitting & Playwright).
+- [ ] Mục tùy chọn/nhỏ còn hoãn (khi nào làm v0.2 hoặc bảo trì): ghi chú nội bộ của Recruiter; sửa ví dụ lệnh PowerShell 5.1 tạo `JWT_SECRET` ở `docs/API_CONTRACT.md` dòng 62; dọn các nhánh `feature/*` cũ đã merge nếu muốn.
 
 ## Quyết định và ràng buộc
 
 - Monorepo gồm `backend/`, `frontend/`, `docs/`. Chỉ tách nhánh cho tính năng hoặc kiểm thử trước khi gộp vào `main`. Tên nhánh mô tả công việc, theo dạng `feature/<tính-năng>` hoặc `test/<nội-dung>`. Dùng Conventional Commits. Developer kiểm soát commit và push.
 - Giữ TypeScript theo scaffold hiện có. Backend dùng cổng 8080, Vite dùng cổng 5173. Kết nối MySQL dùng `DB_URL` (có mặc định), `DB_USERNAME` và `DB_PASSWORD`.
 - Giữ `ddl-auto: none`. `contextLoads` hiện kiểm tra Spring context với MySQL thật ở môi trường local, cần MySQL để chạy `verify`.
-- Backend tổ chức theo tính năng. Authentication gồm `auth.api`, `auth.service`, `auth.persistence` và `auth.security`. `common` chứa định dạng và cách xử lý lỗi dùng chung. Frontend dùng `src/app/` cho phần ghép ứng dụng. Thêm `modules/` và `shared/` khi có code tương ứng.
+- Backend dùng `com.talenthub.modules` cho `auth`, `job`, `profile` và `application`. Mỗi module chia `controller`, `dto`, `entity`, `repository` và `service`. JWT nằm trong `auth.security`, bộ lọc JPA trong `job.specification`. Cấu hình toàn ứng dụng ở `config`, mã dùng chung ở `common`. Frontend dùng `src/app/`, `src/modules/` và `src/shared/`.
 
 ## Session log
+### 2026-12-26 - Review ba giai đoạn và kiểm thử tích hợp
+
+- Chỉ cập nhật `docs/PROGRESS.md`. Đối chiếu cả file chưa được Git theo dõi với `e82bfb8`. Backend giữ 21 chữ ký endpoint và cấu trúc 26 Java record sau khi quy đổi tên DTO. Đã rà soát phân quyền, truy vấn JPQL, giao dịch và kiểm tra offset qua `PageRequests`. Frontend giữ 16 đường dẫn và 10 component tải động trong router. Đã đối chiếu nội dung modules, shared, thứ tự providers, menu và route guards. Không phát hiện lỗi chặn trong phạm vi review.
+- Trong `backend/`, chạy `.\mvnw.cmd -o -B -ntp clean verify` bằng JDK 25.0.1 với MySQL 8.0 tạm. Flyway V1–V4 thành công, 53/53 test đạt, không bỏ qua. Trong `frontend/`, `npm.cmd run lint`, `npm.cmd test` (15/15) và `npm.cmd run test:browser` (build và 8/8 Playwright với API giả lập) đều đạt. JS đầu vào 397,38 kB, gzip 127,90 kB.
+- Chạy script Playwright tạm trên Chrome với Vite preview trỏ tới JAR vừa build và MySQL tạm. Đạt 9/9 nhóm, gọi đủ 21 endpoint, không ghi nhận lỗi JavaScript trên trang. Dùng giao diện cho luồng chính và gọi API qua trình duyệt để kiểm tra thêm các phản hồi lỗi. Đã kiểm tra đăng ký, đăng nhập, phân quyền, tạo và sửa nháp, đăng tin, tìm kiếm, hồ sơ, kỹ năng, link CV, snapshot, danh sách, bộ lọc, chuyển trạng thái và rút đơn.
+- Đối chiếu ba đợt của lần chạy đầy đủ trong MySQL. Mỗi đợt có một đơn, lần lượt kết thúc ở `WITHDRAWN`, `REJECTED`, `HIRED`. Đủ 9 sự kiện đúng thứ tự và vai trò. Nộp lại sau rút hoặc từ chối trả 409, nộp đợt mới trả 201. Tin đóng ẩn khỏi trang công khai, vẫn xử lý được đơn cũ. Đơn người khác trả 404. Cả năm danh sách trả 400 khi offset vượt giới hạn. Kiểm tra bổ sung xác nhận `/me` trả 401 thì frontend xóa phiên và về `/login`.
+- Đã dừng JAR, preview và container tạm. Kịch bản tích hợp thật chưa lưu vào repo hoặc CI. Điểm bảo trì có sẵn là `CandidateProfile.toResponse()` và `ApplicationService` cùng phụ thuộc `ProfileResponse`. Khi đổi API hồ sơ cần kiểm tra lại snapshot. Chưa thay đổi cách ánh xạ dữ liệu trong đợt review này.
+- Ôn tập sự khác nhau giữa route guard và quyền truy cập phía server, cách kiểm tra snapshot độc lập với hồ sơ hiện tại và cách đối chiếu lịch sử sau giao dịch. Tiếp theo là developer duyệt diff và quyết định tạo PR.
+
+### 2026-12-26 - Giai đoạn 3, tách cấu trúc ứng dụng React
+
+- Trong `frontend/src/app/`, `App.tsx` gọi `useCurrentAccount` một lần và xử lý trạng thái chờ, lỗi và thử lại. `layouts/AppLayout.tsx` hiển thị khung trang và menu. `router/AppRouter.tsx` giữ 16 đường dẫn (kể cả `*`), 10 import động và `PageBoundary` theo pathname. Đã đối chiếu danh sách đường dẫn và import động với bản trước khi tách.
+- `guards/RouteGuards.tsx` dùng `RequireGuest` cho đăng nhập, đăng ký và `RequireRole` cho hai nhóm vai trò. Tách trang chủ Candidate vào `pages/CandidateHomePage.tsx`. `providers/AppProviders.tsx` bọc TanStack Query và BrowserRouter. `frontend/src/main.tsx` vẫn cấu hình Axios trước khi render. Giữ nguyên CSS, API và quy tắc nghiệp vụ.
+- Thêm `frontend/tests/routing.browser.ts`. Bốn test đều đạt trước và sau khi tách, bao phủ khách, sai vai trò, chuyển hướng khi đã đăng nhập, đăng xuất và thử lại sau lỗi `/me`. Lần chạy trước refactor cần dừng Vite preview sau khi các test kết thúc. Lần chạy đầy đủ sau refactor tự đóng preview bình thường.
+- Trong `frontend/`, `npm.cmd run lint` đạt, `npm.cmd test` đạt 15/15 Vitest, `npm.cmd run build` thành công (JS đầu vào 397,38 kB, gzip 127,90 kB), `.\node_modules\.bin\playwright.cmd test` đạt 8/8 trên Chrome. Playwright dùng API giả lập. Chưa chạy lại toàn luồng với backend thật trong giai đoạn này.
+- Ôn tập thứ tự provider, cách `Outlet` hiển thị route con sau khi kiểm tra vai trò và cách `key={pathname}` đặt lại trạng thái lỗi khi đổi trang. Bước tiếp theo là review cả ba giai đoạn và kiểm tra tích hợp.
+
+### 2026-12-26 - Giai đoạn 2, refactor cấu trúc frontend
+
+- Trong `frontend/src/modules/{auth,jobs,profile,applications}/`, tách `api`, `hooks`, `pages`, `components`, `schemas`, `types`, `constants` và `utils` theo nhu cầu từng module. Store phiên và test nằm cùng nhau trong `auth/stores/`. Tách `ProfileForm.tsx` và `SkillPicker.tsx` khỏi `CandidateProfilePage.tsx`.
+- Chuyển các hàm ngày giờ sang `frontend/src/shared/utils/dateTime.ts` để Jobs và Applications dùng chung. Cập nhật import trong `src/app/App.tsx` và `src/main.tsx`. Giữ nguyên route, JSX, CSS, quy tắc validation, payload API và query key. Không thay đổi backend trong giai đoạn này.
+- Trong `frontend/`, `npm.cmd test` đạt 15/15 Vitest. `npm.cmd run test:browser` chạy thành công `npm run build` (TypeScript và Vite, JS đầu vào 397,20 kB, gzip 127,97 kB) và 4/4 Playwright trên Chrome. `npm.cmd run lint` đạt khi chạy riêng. Lần đầu ESLint gặp `ENOENT` khi Playwright đang tạo lại `test-results/`, nên chạy hai lệnh này lần lượt.
+- Kiểm tra bổ sung bằng Playwright trên bản build tại `/candidate/profile` đạt các bước tải hồ sơ, chọn thêm kỹ năng, chặn link CV HTTP, lưu link HTTPS và tải lại. Đây là kiểm tra thủ công bằng script tạm. Các kiểm tra trình duyệt dùng API giả lập, chưa chạy lại toàn luồng với backend thật.
+- Ôn tập cách tách schema Zod và kiểu dữ liệu khỏi form, phân biệt hook truy vấn với hàm gọi API và giữ lazy import khi chuyển file. Tiếp theo là review thay đổi trên `dev`.
+
+### 2026-12-26 - Giai đoạn 1, refactor package backend
+
+- Chuyển từ `main` sang `dev` sau khi đối chiếu hai commit có cùng nội dung. Giữ các chỉnh sửa tài liệu v0.1.1 có sẵn khi chuyển nhánh.
+- Trong `backend/src/main/java/com/talenthub/`, chuyển bốn tính năng vào `modules/`, tách DTO request, response và projection. Chuyển `SecurityConfig` vào `config/`, `ApiError` và `PageResponse` vào `common/dto/`. Tách `PublicJobController` và `RecruiterJobController`, dùng chung `common/validation/PageRequests` để kiểm tra giới hạn offset cho các danh sách.
+- Cập nhật tên class trong các truy vấn JPQL của `JobApplicationRepository` và chuyển package test theo module trong `backend/src/test/java/com/talenthub/`. Đối chiếu trước và sau cho thấy 21 endpoint khớp phương thức, đường dẫn và tham số. Cả 26 record giữ nguyên trường và annotation trên trường. API contract, cấu hình phân quyền, quy tắc nghiệp vụ và migration V1–V4 được giữ nguyên.
+- Chạy `./mvnw.cmd -o -B -ntp clean verify` trong `backend/` với JDK 25.0.1 và MySQL 8.0 tạm. Flyway áp dụng đủ 4 migration. Maven build thành công, 53 test đạt, 0 lỗi, 0 bỏ qua. Đã dừng và dọn container tạm. Phạm vi kiểm thử lần này là backend.
+- Ôn tập cách Spring quét các package dưới `com.talenthub`, phạm vi truy cập Java khi tách DTO và tên lớp đầy đủ trong JPQL `select new`. Bước tiếp theo là review diff giai đoạn 1 trước khi tổ chức lại frontend.
+
+### 2026-12-19 - Phát hành TalentHub v0.1.1 (merge dev/main và tag v0.1.1)
+
+- PR #21 (`feature/v0.1-review-fixes` → `dev`) đã pass toàn bộ check CI (gồm Maven 53 tests, ESLint, Vitest 15 tests, Vite build và Playwright Chromium 4 tests) và merge vào `dev` tại `e82bfb8`.
+- PR #22 (`dev` → `main`) đã merge vào `main` tại `f37071a`. Đối chiếu `git diff origin/dev origin/main` rỗng (hai nhánh khớp nội dung 100%).
+- Đã đồng bộ `main` và `dev` local khớp `origin`, tạo và push annotated tag `v0.1.1` (`TalentHub v0.1.1`, tag object `cfae9ef` trỏ `f37071a`). Tag `v0.1.0` (`d4a750c`) giữ nguyên.
+- Cập nhật `docs/PROGRESS.md` và `docs/V0.1_REVIEW_REPORT.md` để ghi nhận trạng thái chốt `v0.1.1` cho Codex và phiên sau (chỉ thay đổi tài liệu, chưa commit vì `main`/`dev` bật bảo vệ nhánh và đang tạm chốt ở `v0.1.1`).
+- Quyết định tiếp theo: tạm dừng mở rộng tính năng ở mốc `v0.1.1`, chuyển sang ôn tập tổng hợp SBA301 trước khi ưu tiên thời gian cho WareMap và TicketFlow.
+- Ôn tập: vai trò của `git fetch`, `git pull --ff-only`, annotated tag (`git tag -a`) so với lightweight tag, và lý do phải đẩy tag tường minh (`git push origin v0.1.1`).
+
 ### 2026-12-19 - Sửa F01–F04 sau rà soát độc lập
 
 - `frontend/src/modules/jobs/RecruiterJobDetailPage.tsx` giữ cảnh báo lưu thất bại khi `409 INVALID_JOB_STATE` khiến form nháp bị gỡ. Lỗi validation thông thường vẫn do form xử lý. Khóa các trường và nút lưu khi đang lưu hoặc đăng tin, chặn đăng trong lúc lưu và xóa lỗi đăng cũ khi bắt đầu sửa.
