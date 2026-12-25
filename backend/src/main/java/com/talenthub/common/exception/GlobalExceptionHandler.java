@@ -1,6 +1,6 @@
 package com.talenthub.common.exception;
 
-import com.talenthub.common.api.ApiError;
+import com.talenthub.common.dto.ApiError;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
