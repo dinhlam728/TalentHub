@@ -2,7 +2,9 @@
 
 ## Trạng thái hiện tại (2026-12-26)
 
-Đã review và tách ba giai đoạn refactor thành các commit riêng trên `dev`: backend `a0f84f4`, module frontend `1a6233e` và cấu trúc ứng dụng React `9ff24ec`. Đạt **53/53 test backend**, lint, build, **15/15 Vitest**, **8/8 Playwright** dùng API giả lập và **9/9 nhóm tích hợp** trên Chrome với Spring Boot và MySQL thật. Kiểm tra bổ sung xử lý phiên bị từ chối cũng đạt.
+Đã chốt cả ba giai đoạn refactor trên `main` tại `39883a1` sau [PR #24](https://github.com/dinhlam728/TalentHub/pull/24). Các commit triển khai gồm tổ chức package backend (`a0f84f4`), chia module frontend (`1a6233e`) và tách router, layout, providers, route guards (`9ff24ec`). Nội dung của `origin/main` và `origin/dev` khớp tại thời điểm kiểm tra.
+
+Hai [check CI của PR #24](https://github.com/dinhlam728/TalentHub/actions/runs/51825748741) đều đạt. Đợt review trước merge đạt **53/53 test backend**, lint, build, **15/15 Vitest**, **8/8 Playwright** dùng API giả lập và **9/9 nhóm tích hợp** trên Chrome với Spring Boot và MySQL thật. Kiểm tra bổ sung xử lý phiên bị từ chối cũng đạt.
 
 TalentHub **v0.1.1** đã phát hành và chốt trên `main` tại `f37071a` (annotated tag `v0.1.1`, `cfae9ef`), đồng bộ nội dung 100% với `dev` tại `e82bfb8` sau PR #21 (`feature/v0.1-review-fixes → dev`) và PR #22 (`dev → main`). Bản phát hành bao gồm toàn bộ 4 module backend + migration V1–V4, đầy đủ màn hình Guest/Candidate/Recruiter, 14 hạng mục khắc phục sau review (`R01–R11c`), 4 sửa đổi rà soát độc lập (`F01–F04`) và CI tích hợp đủ Maven, ESLint, Vitest, Vite build và Playwright Chromium. Xem chi tiết tại [V0.1_REVIEW_REPORT.md](V0.1_REVIEW_REPORT.md).
 
@@ -11,9 +13,9 @@ Kết quả kiểm chứng mốc `v0.1.1`: **53/53 test backend** (JDK 25.0.1, M
 | Hạng mục | Trạng thái |
 |---|---|
 | Backend | Maven 3.10.2, JDK 25.0.1 và Spring Boot 4.2.0 chạy được. Shell mặc định vẫn trỏ JDK 21 nên phiên kiểm tra đặt `JAVA_HOME` và `PATH` riêng. |
-| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Toàn bộ màn hình v0.1.1, code-splitting (`398,10 kB` / `128,15 kB` gzip), Vitest (15 test) và Playwright (4 test) đã vào `main` và chạy trên CI với Node.js 22. |
+| Frontend | React 19.3.1, TypeScript 6.0.3 và Vite 8.4.4. Sau refactor, bundle đầu vào đo được `397,38 kB` (`127,90 kB` gzip). CI dùng Node.js 22 và chạy 15 test Vitest, 8 test Playwright. |
 | MySQL và môi trường | MySQL 8.0.45, mặc định `localhost:3306/talenthub`. Spring đọc `backend/.env` khi chạy trong `backend/`. Kết nối bằng JDBC và `SELECT 1` thành công. |
-| Git và ignore | Tag `v0.1.0` (`d4a750c`) và annotated tag `v0.1.1` (`f37071a`, PR #22) đã push lên `origin`. `main` (`f37071a`) và `dev` (`e82bfb8`, PR #21) khớp nội dung hoàn toàn cả local lẫn `origin`. `backend/.env` được ignore. |
+| Git và ignore | `origin/main` (`39883a1`, PR #24) và `origin/dev` (`0530377`, PR #23) cùng nội dung tại mốc refactor. Tag `v0.1.0` trỏ `d4a750c`, tag `v0.1.1` trỏ `f37071a`. `backend/.env` được ignore. |
 | Theo dõi mã nguồn | `backend/` và `frontend/` đều có trên GitHub, gồm Maven Wrapper, npm lockfile và `backend/.env.example`. Các thư mục build và `node_modules/` được ignore. |
 | Tài liệu | README tiếng Anh đã lên `main`. Đã lưu [ERD](ERD.md), [API contract](API_CONTRACT.md) và 4 tài liệu schema vật lý trong `docs/`. |
 | ERD, schema, API | ERD logic, API contract v0.1 và schema vật lý của [users](USERS_SCHEMA.md), [jobs](JOBS_SCHEMA.md), [candidate profile](CANDIDATE_PROFILE_SCHEMA.md), [application management](APPLICATION_MANAGEMENT_SCHEMA.md) đã duyệt và kiểm chứng migration V1–V4 trên MySQL tạm. |
@@ -32,7 +34,7 @@ Mốc **v0.1.1** đã hoàn tất và chốt phát hành. Developer chọn **Hư
 - [x] Giai đoạn 2 — Chia bốn module frontend theo trách nhiệm và kiểm tra lại lint, build, Vitest, Playwright.
 - [x] Giai đoạn 3 — Tách router, layout, providers và route guards. Bổ sung bốn test Playwright về điều hướng và phiên đăng nhập.
 - [x] Review ba giai đoạn và kiểm tra tích hợp bản build frontend với backend thật trên MySQL tạm.
-- [ ] Developer review PR từ `dev` vào `main` và đối chiếu kết quả CI trước khi merge.
+- [x] Merge [PR #23](https://github.com/dinhlam728/TalentHub/pull/23) vào `dev` và [PR #24](https://github.com/dinhlam728/TalentHub/pull/24) vào `main`. Xác nhận cả hai check CI của PR #24 đạt và nội dung hai nhánh đồng nhất.
 - [ ] Ôn tập tổng hợp kiến thức SBA301 & kiến trúc TalentHub v0.1.1 (JWT/RBAC, JPA Specification, `@MapsId`/`@ManyToMany`, Pessimistic Lock + `UNIQUE`, TanStack Query + Zustand + RHF/Zod, code-splitting & Playwright).
 - [ ] Mục tùy chọn/nhỏ còn hoãn (khi nào làm v0.2 hoặc bảo trì): ghi chú nội bộ của Recruiter; sửa ví dụ lệnh PowerShell 5.1 tạo `JWT_SECRET` ở `docs/API_CONTRACT.md` dòng 62; dọn các nhánh `feature/*` cũ đã merge nếu muốn.
 
@@ -44,6 +46,12 @@ Mốc **v0.1.1** đã hoàn tất và chốt phát hành. Developer chọn **Hư
 - Backend dùng `com.talenthub.modules` cho `auth`, `job`, `profile` và `application`. Mỗi module chia `controller`, `dto`, `entity`, `repository` và `service`. JWT nằm trong `auth.security`, bộ lọc JPA trong `job.specification`. Cấu hình toàn ứng dụng ở `config`, mã dùng chung ở `common`. Frontend dùng `src/app/`, `src/modules/` và `src/shared/`.
 
 ## Session log
+### 2026-12-26 - Chốt ba giai đoạn refactor trên main
+
+- Xác nhận PR #24 đã merge vào `main` tại `39883a1`. So cây Git của `origin/main` với `origin/dev` tại `0530377` và thấy khớp. `main` local đã đồng bộ tại commit merge.
+- Xác minh hai job `Backend tests` và `Frontend lint and build` của PR #24 đều thành công. Phiên chốt dựa trên kết quả GitHub Actions và đợt kiểm thử tích hợp đã ghi bên dưới. Cập nhật `docs/PROGRESS.md`.
+- Ôn tập cách đối chiếu nội dung hai nhánh dù SHA commit khác nhau và cách xác định kết quả CI theo từng PR. Bước tiếp theo là ôn tập SBA301 trên mã nguồn sau refactor.
+
 ### 2026-12-26 - Review ba giai đoạn và kiểm thử tích hợp
 
 - Chỉ cập nhật `docs/PROGRESS.md`. Đối chiếu cả file chưa được Git theo dõi với `e82bfb8`. Backend giữ 21 chữ ký endpoint và cấu trúc 26 Java record sau khi quy đổi tên DTO. Đã rà soát phân quyền, truy vấn JPQL, giao dịch và kiểm tra offset qua `PageRequests`. Frontend giữ 16 đường dẫn và 10 component tải động trong router. Đã đối chiếu nội dung modules, shared, thứ tự providers, menu và route guards. Không phát hiện lỗi chặn trong phạm vi review.
