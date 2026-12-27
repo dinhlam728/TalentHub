@@ -1,6 +1,8 @@
 # TalentHub - Progress and handoff
 
-## Trạng thái hiện tại (2026-12-26)
+## Trạng thái hiện tại (2026-12-27)
+
+Đã duyệt [lộ trình v0.2.0 đến v1.0.0](ROADMAP.md). Hiện đang ôn tập SBA301 trên mã nguồn sau refactor. Khi tiếp tục phát triển, bắt đầu với **v0.2.0 F01 — Clone Job** ở bước phân tích nghiệp vụ và đề xuất API. Các tính năng trong lộ trình vẫn ở giai đoạn kế hoạch.
 
 Đã chốt cả ba giai đoạn refactor trên `main` tại `39883a1` sau [PR #24](https://github.com/dinhlam728/TalentHub/pull/24). Các commit triển khai gồm tổ chức package backend (`a0f84f4`), chia module frontend (`1a6233e`) và tách router, layout, providers, route guards (`9ff24ec`). Nội dung của `origin/main` và `origin/dev` khớp tại thời điểm kiểm tra.
 
@@ -26,7 +28,7 @@ Kết quả kiểm chứng mốc `v0.1.1`: **53/53 test backend** (JDK 25.0.1, M
 
 ## Việc tiếp theo
 
-Mốc **v0.1.1** đã hoàn tất và chốt phát hành. Developer chọn **Hướng 1**: tạm dừng phát triển tính năng mới trên TalentHub ở mốc `v0.1.1` để bảo vệ quỹ thời gian cho WareMap và TicketFlow, và thực hiện ôn tập tổng hợp kiến thức SBA301 dựa trên mã nguồn v0.1.1.
+Ưu tiên ôn tập và phát triển đến v0.3.0 để cân đối thời gian cho WareMap và TicketFlow. Dùng [ROADMAP.md](ROADMAP.md) cho các phiên bản sau v0.1 thay cho dự kiến cũ ở cuối [PROJECT_SCOPE.md](PROJECT_SCOPE.md).
 
 - [x] Tách bundle theo trang (`R10`) và kiểm tra phục hồi khi tải trang lỗi (`F03`). Chưa đo thời gian tải trên mạng di động giả lập.
 - [x] Sửa `R01–R11c` và `F01–F04`, tích hợp Vitest + Playwright vào CI, merge PR #21 (`dev`) và PR #22 (`main`), gắn và push annotated tag `v0.1.1`.
@@ -36,7 +38,9 @@ Mốc **v0.1.1** đã hoàn tất và chốt phát hành. Developer chọn **Hư
 - [x] Review ba giai đoạn và kiểm tra tích hợp bản build frontend với backend thật trên MySQL tạm.
 - [x] Merge [PR #23](https://github.com/dinhlam728/TalentHub/pull/23) vào `dev` và [PR #24](https://github.com/dinhlam728/TalentHub/pull/24) vào `main`. Xác nhận cả hai check CI của PR #24 đạt và nội dung hai nhánh đồng nhất.
 - [ ] Ôn tập tổng hợp kiến thức SBA301 & kiến trúc TalentHub v0.1.1 (JWT/RBAC, JPA Specification, `@MapsId`/`@ManyToMany`, Pessimistic Lock + `UNIQUE`, TanStack Query + Zustand + RHF/Zod, code-splitting & Playwright).
-- [ ] Mục tùy chọn/nhỏ còn hoãn (khi nào làm v0.2 hoặc bảo trì): ghi chú nội bộ của Recruiter; sửa ví dụ lệnh PowerShell 5.1 tạo `JWT_SECRET` ở `docs/API_CONTRACT.md` dòng 62; dọn các nhánh `feature/*` cũ đã merge nếu muốn.
+- [x] Duyệt và lưu kế hoạch phát triển đến v1.0.0, gồm ghi chú nội bộ tại v0.2.0 F03.
+- [ ] Khi quay lại phát triển, trình phương án Clone Job để duyệt. Xác định trạng thái tin nguồn, quyền sở hữu, trường được sao chép, trường đặt lại và kiểm thử đợt tuyển mới.
+- [ ] Bảo trì tùy chọn gồm sửa ví dụ PowerShell 5.1 tạo `JWT_SECRET` trong `docs/API_CONTRACT.md` và xem xét dọn các nhánh `feature/*` cũ đã merge.
 
 ## Quyết định và ràng buộc
 
@@ -46,6 +50,12 @@ Mốc **v0.1.1** đã hoàn tất và chốt phát hành. Developer chọn **Hư
 - Backend dùng `com.talenthub.modules` cho `auth`, `job`, `profile` và `application`. Mỗi module chia `controller`, `dto`, `entity`, `repository` và `service`. JWT nằm trong `auth.security`, bộ lọc JPA trong `job.specification`. Cấu hình toàn ứng dụng ở `config`, mã dùng chung ở `common`. Frontend dùng `src/app/`, `src/modules/` và `src/shared/`.
 
 ## Session log
+### 2026-12-27 - Duyệt lộ trình sau v0.1.1
+
+- Tạo `docs/ROADMAP.md` và cập nhật `docs/PROGRESS.md`. Ưu tiên quản lý tuyển dụng và CV, sau đó đến phỏng vấn, offer, báo cáo và hoàn thiện ATS cho một doanh nghiệp. Đánh giá lại multi-company và AI sau v1.0.0.
+- Kiến thức ôn trước khi làm Clone Job gồm vòng đời entity, quyền sở hữu và ràng buộc duy nhất theo cặp ứng viên–đợt tuyển. Cần duyệt trạng thái tin nguồn được phép sao chép khi thiết kế F01.
+- Phạm vi phiên này là tài liệu. Chưa triển khai tính năng hay chạy build và test ứng dụng.
+
 ### 2026-12-26 - Chốt ba giai đoạn refactor trên main
 
 - Xác nhận PR #24 đã merge vào `main` tại `39883a1`. So cây Git của `origin/main` với `origin/dev` tại `0530377` và thấy khớp. `main` local đã đồng bộ tại commit merge.
